@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import OceanBackground from '../../../components/layout/OceanBackground/OceanBackground';
 import { useUser } from '../../../context/UserContext';
@@ -8,18 +8,30 @@ import './ProfileSetup.css';
 const ProfileSetup = () => {
   const navigate = useNavigate();
   const { user, updateUser } = useUser();
-  const [dob, setDob] = useState('');
+  const [dob, setDob] = useState(user?.dob || '');
   const [calculatedGrade, setCalculatedGrade] = useState('');
   const [gradeNumber, setGradeNumber] = useState(null);
   const [ageError, setAgeError] = useState('');
+  const [formError, setFormError] = useState('');
   
   // Connect context fields
   const [fullName, setFullName] = useState(user?.fullName || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [phone, setPhone] = useState('');
-  const [location, setLocation] = useState('');
+  const [phone, setPhone] = useState(user?.phone || user?.contactNumber || '');
+  const [location, setLocation] = useState(user?.city || user?.location || '');
   const [showDropdown, setShowDropdown] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(user?.avatar || 'twemoji:boy');
+
+  useEffect(() => {
+    if (user?.fullName && !fullName) setFullName(user.fullName);
+    if (user?.email && !email) setEmail(user.email);
+    if (user?.dob && !dob) {
+      setDob(user.dob);
+      calculateGrade(user.dob);
+    }
+    if (user?.city && !location) setLocation(user.city);
+    if (user?.avatar && avatarUrl === 'twemoji:boy') setAvatarUrl(user.avatar);
+  }, [user]);
 
   const locationsList = [
     "Colombo, Sri Lanka",
@@ -28,12 +40,12 @@ const ProfileSetup = () => {
     "Jaffna, Sri Lanka",
     "Negombo, Sri Lanka",
     "Matara, Sri Lanka",
-    "New York, USA",
-    "London, UK",
-    "Sydney, Australia",
-    "Toronto, Canada",
-    "Mumbai, India",
-    "Delhi, India"
+    "Kurunegala, Sri Lanka",
+    "Anuradhapura, Sri Lanka",
+    "Batticaloa, Sri Lanka",
+    "Badulla, Sri Lanka",
+    "Gampaha, Sri Lanka",
+    "Kalutara, Sri Lanka"
   ];
 
   const calculateGrade = (dateString) => {
@@ -52,8 +64,8 @@ const ProfileSetup = () => {
       age--;
     }
     
-    if (age < 8 || age > 16) {
-      setAgeError('Explorers must be between 8 and 16 years old.');
+    if (age < 7 || age > 18) {
+      setAgeError('Please select a valid birth date (Ages 7 - 18).');
       setCalculatedGrade('');
       setGradeNumber(null);
       return;
@@ -61,37 +73,56 @@ const ProfileSetup = () => {
       setAgeError('');
     }
     
-    // Grade = Age - 5 (Age 8 = Grade 3, Age 16 = Grade 11)
+    // Suggested grade based on age: age 8 -> Grade 3, age 9 -> Grade 4, age 10 -> Grade 5, etc.
     let grade = age - 5;
+    if (grade < 3) grade = 3;
+    if (grade > 5) grade = 5;
     
     setCalculatedGrade(`Grade ${grade}`);
     setGradeNumber(grade);
   };
 
   const handleDobChange = (e) => {
-    setDob(e.target.value);
-    calculateGrade(e.target.value);
+    const val = e.target.value;
+    setDob(val);
+    setFormError('');
+    calculateGrade(val);
   };
 
   const handleComplete = (e) => {
     e.preventDefault();
+    setFormError('');
     
-    if (ageError || !gradeNumber) {
-      alert("Please enter a valid Date of Birth (Age 8 - 16)");
+    if (!dob) {
+      setFormError('Please select your Date of Birth.');
+      return;
+    }
+
+    if (ageError) {
+      setFormError(ageError);
+      return;
+    }
+
+    if (!location.trim()) {
+      setFormError('Please enter or select your City & Country.');
       return;
     }
     
-    const finalGrade = calculatedGrade;
-    const finalAvatar = avatarUrl;
+    const finalGrade = calculatedGrade || (user?.grade || 'Grade 3');
+    const finalAvatar = avatarUrl || 'twemoji:boy';
     
     updateUser({
-      fullName: fullName || 'New Explorer',
-      email: email || 'student@school.edu',
-      phone: phone || '',
+      fullName: fullName.trim() || user?.fullName || 'New Explorer',
+      email: email.trim() || user?.email || '',
+      phone: phone.trim() || '',
+      dob: dob,
+      city: location.trim(),
+      location: location.trim(),
       grade: finalGrade,
       avatar: finalAvatar
     });
 
+    // Step 2 -> Navigate to Grade Selecting Page
     navigate('/grade-select');
   };
 
@@ -101,8 +132,14 @@ const ProfileSetup = () => {
       <div className="id-badge-card glass-panel">
         <div className="badge-header">
           <h2><AppIcon icon="mdi:anchor" /> Captain's ID Badge</h2>
-          <p>Review and update your educational explorer statistics!</p>
+          <p>Tell us your Birthday & City to calibrate your ocean learning quest!</p>
         </div>
+
+        {formError && (
+          <div className="setup-error-banner">
+            {formError}
+          </div>
+        )}
         
         <form onSubmit={handleComplete} className="badge-form">
           <div className="avatar-section">
@@ -173,31 +210,31 @@ const ProfileSetup = () => {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 pattern="[\+]?[0-9\s\-\(\)]{7,15}"
-                title="Please enter a valid phone number (7-15 characters, allowing +, -, spaces, and parentheses)"
-                style={{ borderColor: phone && !/^[\+]?[0-9\s\-\(\)]{7,15}$/.test(phone) ? '#ef476f' : '' }}
+                title="Please enter a valid phone number (7-15 characters)"
               />
-              {phone && !/^[\+]?[0-9\s\-\(\)]{7,15}$/.test(phone) && (
-                <span style={{ color: '#ef476f', fontSize: '0.85rem', marginTop: '4px', display: 'block', fontWeight: 'bold' }}>
-                  Please enter a valid phone number (7-15 characters).
-                </span>
-              )}
             </div>
             
             <div className="input-group dob-group">
-              <label>Date of Birth</label>
-              <input type="date" value={dob} onChange={handleDobChange} required />
+              <label>Date of Birth (Birthday) *</label>
+              <input 
+                type="date" 
+                value={dob} 
+                onChange={handleDobChange} 
+                required 
+              />
               {ageError && <span style={{ color: '#ef476f', fontSize: '0.85rem', marginTop: '5px', display: 'block', fontWeight: 'bold' }}>{ageError}</span>}
-              {!ageError && calculatedGrade && <span className="grade-badge-hint">Calculated: {calculatedGrade}</span>}
+              {!ageError && calculatedGrade && <span className="grade-badge-hint">Suggested: {calculatedGrade}</span>}
             </div>
             
-            <div className="input-group location-group" style={{ position: 'relative' }}>
-              <label>City & Country</label>
+            <div className="input-group location-group" style={{ position: 'relative', gridColumn: 'span 2' }}>
+              <label>City & Country *</label>
               <input 
                 type="text" 
                 placeholder="E.g., Colombo, Sri Lanka" 
                 value={location}
                 onChange={(e) => {
                   setLocation(e.target.value);
+                  setFormError('');
                   setShowDropdown(true);
                 }}
                 onFocus={() => setShowDropdown(true)}
@@ -225,7 +262,7 @@ const ProfileSetup = () => {
           </div>
           
           <button type="submit" className="btn-success submit-badge">
-            Stamp ID & Start Adventure! <AppIcon icon="noto:ocean" />
+            Save & Choose Grade <AppIcon icon="twemoji:right-arrow" />
           </button>
         </form>
       </div>

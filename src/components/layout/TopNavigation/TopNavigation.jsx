@@ -12,7 +12,7 @@ const TopNavigation = () => {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, updateUser } = useUser();
+  const { user, updateUser, logout } = useUser();
   const navRightRef = useRef(null);
 
   useEffect(() => {
@@ -182,7 +182,8 @@ const TopNavigation = () => {
                   <li className="logout" onClick={() => { 
                     sessionStorage.clear();
                     localStorage.removeItem('ocean_progress'); 
-                    navigate('/login'); 
+                    logout();
+                    navigate('/'); 
                     setProfileOpen(false); 
                   }}>Logout</li>
                 </ul>

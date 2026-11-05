@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import OceanBackground from '../../../components/layout/OceanBackground/OceanBackground';
 import { useUser } from '../../../context/UserContext';
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
-import { registerStudent } from '../../../services/AuthService';
+import { registerStudent, loginStudent } from '../../../services/AuthService';
 import './Registration.css';
 
 const Registration = () => {
@@ -11,6 +11,7 @@ const Registration = () => {
   const { updateUser } = useUser();
 
   const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -38,25 +39,36 @@ const Registration = () => {
       const parts = name.trim().split(/\s+/);
       const firstName = parts[0] || 'Student';
       const lastName = parts.slice(1).join(' ') || 'Explorer';
-      const username = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '') || `student_${Date.now()}`;
+      const chosenUsername = username.trim() || email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '');
 
-      await registerStudent({
+      const regResult = await registerStudent({
         firstName,
         lastName,
-        username,
+        username: chosenUsername,
         email: email.trim(),
         password,
         contactNumber: '0771234567'
       });
 
-      // Save registration details to context
+      // Auto login with the newly created account if token wasn't returned directly
+      if (!regResult.token) {
+        try {
+          await loginStudent({
+            usernameOrEmail: email.trim(),
+            password
+          });
+        } catch (_) {}
+      }
+
+      // Save registration details to UserContext
       updateUser({
-        fullName: name,
-        email: email,
-        password: password
+        fullName: name.trim(),
+        email: email.trim(),
+        role: 'STUDENT'
       });
 
-      navigate('/verify-email');
+      // Proceed to Birthday & City profile setup step
+      navigate('/profile-setup');
     } catch (err) {
       console.error('Registration failed:', err);
       setError(err.message || 'Failed to register account. Please check your details.');
@@ -70,34 +82,59 @@ const Registration = () => {
       <OceanBackground />
       <div className="registration-card glass-panel">
         <h2>Join the Ocean Adventure <AppIcon icon="twemoji:water-wave" /></h2>
-        {error && <div style={{ color: '#ef476f', marginBottom: '1rem', fontWeight: 'bold' }}>{error}</div>}
+        {error && (
+          <div style={{
+            color: '#ef476f',
+            marginBottom: '1rem',
+            fontWeight: 'bold',
+            background: 'rgba(239, 71, 111, 0.12)',
+            border: '1px solid rgba(239, 71, 111, 0.3)',
+            padding: '12px 16px',
+            borderRadius: '12px',
+            fontSize: '0.95rem'
+          }}>
+            {error}
+          </div>
+        )}
         <form onSubmit={handleRegister}>
           <div className="input-group">
-            <label>Name</label>
+            <label>Full Name</label>
             <input 
               type="text" 
-              placeholder="What's your name?" 
+              placeholder="e.g. Alex Explorer" 
               value={name}
               onChange={(e) => setName(e.target.value)}
               required 
             />
           </div>
+
           <div className="input-group">
-            <label>Email</label>
+            <label>Username (Optional)</label>
+            <input 
+              type="text" 
+              placeholder="e.g. alex_explorer" 
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </div>
+
+          <div className="input-group">
+            <label>School or Parent Email</label>
             <input 
               type="email" 
-              placeholder="Your email" 
+              placeholder="student@school.edu" 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required 
             />
           </div>
+
           <div className="input-group">
             <label>Password</label>
             <div style={{ position: 'relative' }}>
               <input 
                 type={showPassword ? "text" : "password"} 
-                placeholder="Create a secret password (min 8 chars)" 
+                placeholder="Create password (min 8 chars)" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 minLength="8"
@@ -118,6 +155,7 @@ const Registration = () => {
               </span>
             )}
           </div>
+
           <div className="input-group">
             <label>Confirm Password</label>
             <div style={{ position: 'relative' }}>
@@ -144,8 +182,9 @@ const Registration = () => {
               </span>
             )}
           </div>
+
           <button type="submit" className="btn-primary" disabled={loading || password.length < 8 || password !== confirmPassword}>
-            {loading ? 'Creating Explorer Account...' : 'Register'}
+            {loading ? 'Registering with Keycloak...' : 'Start Adventure'}
           </button>
         </form>
         <p className="login-link">

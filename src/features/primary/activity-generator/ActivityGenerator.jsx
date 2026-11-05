@@ -2,16 +2,28 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useOceanAudio } from '../../../context/AudioContext';
 import './ActivityGenerator.css';
-import PlayButton from './PlayButton';
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
-import aiService from '../../../services/AIService';
+import aiService, { getQuestionTypeMeta } from '../../../services/AIService';
+import { fetchModuleSlides } from '../../../services/CourseService';
 
 const ActivityGenerator = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { triggerMascotVoice } = useOceanAudio();
-    const [step, setStep] = useState(1);
+
+    const preselectType = location.state?.preselectType || '';
+    const [step, setStep] = useState(preselectType ? 2 : 1);
     const [isGenerating, setIsGenerating] = useState(false);
+
+    const [selectedType, setSelectedType] = useState(preselectType);
+    const [selectedDiff, setSelectedDiff] = useState('');
+    const [selectedCount, setSelectedCount] = useState('');
+    const [customCount, setCustomCount] = useState('');
+
+    const courseTitle = location.state?.course || '';
+    const moduleTitle = location.state?.module || '';
+    const moduleId = location.state?.moduleId || null;
+    const courseId = location.state?.courseId || null;
 
     useEffect(() => {
         if (isGenerating) {
@@ -24,11 +36,6 @@ const ActivityGenerator = () => {
             triggerMascotVoice("Almost there! How many questions do you want?");
         }
     }, [step, isGenerating, triggerMascotVoice]);
-
-    const [selectedType, setSelectedType] = useState('');
-    const [selectedDiff, setSelectedDiff] = useState('');
-    const [selectedCount, setSelectedCount] = useState('');
-    const [customCount, setCustomCount] = useState('');
 
     const handleNext = () => {
         if (step === 1 && !selectedType) {
@@ -58,30 +65,62 @@ const ActivityGenerator = () => {
 
         setIsGenerating(true);
         const finalCount = selectedCount === 'custom' ? parseInt(customCount, 10) : parseInt(selectedCount, 10);
-        const dynamicSubject = location.state?.subject || location.state?.course || 'General';
-        const dynamicTopic = location.state?.module || location.state?.course || 'Lesson Review';
+        const dynamicSubject = location.state?.subject || courseTitle || 'General';
+        const dynamicTopic = moduleTitle || courseTitle || 'Lesson Review';
+
+        let lessonContent = null;
+        if (moduleId || moduleTitle) {
+            try {
+                const slides = await fetchModuleSlides(moduleId, moduleTitle, courseId, courseTitle);
+                if (Array.isArray(slides) && slides.length > 0) {
+                    lessonContent = slides
+                        .map((s) => `${s.title || ''}: ${s.content || ''}`)
+                        .join('\n\n')
+                        .slice(0, 6000);
+                }
+            } catch (_) {}
+        }
 
         try {
             const result = await aiService.generateActivity({
-                moduleId: location.state?.moduleId || 1,
+                moduleId: moduleId || 1,
+                courseId: courseId || null,
                 subject: dynamicSubject,
                 topic: dynamicTopic,
                 activityType: selectedType,
                 difficulty: selectedDiff,
-                count: finalCount
+                count: finalCount,
+                lessonContent,
+                saveToModule: Boolean(moduleId)
             });
 
             if (result.success && result.formattedQuestions && result.formattedQuestions.length > 0) {
+                const meta = getQuestionTypeMeta(selectedType);
+                if (moduleId || moduleTitle) {
+                    aiService.saveGeneratedModuleActivity({
+                        activityId: result.data?.activityId || null,
+                        moduleId,
+                        moduleTitle: dynamicTopic,
+                        courseId,
+                        courseTitle,
+                        subject: dynamicSubject,
+                        activityType: selectedType,
+                        difficulty: selectedDiff,
+                        title: result.data?.title || `${dynamicTopic} — ${meta.shortLabel}`,
+                        questions: result.formattedQuestions
+                    });
+                }
+
                 navigate('/generate-activity-activity', {
                     state: {
                         type: selectedType,
                         diff: selectedDiff,
                         count: finalCount,
                         module: dynamicTopic,
-                        course: location.state?.course,
+                        course: courseTitle,
                         subject: dynamicSubject,
-                        moduleId: location.state?.moduleId,
-                        courseId: location.state?.courseId,
+                        moduleId,
+                        courseId,
                         generatedActivity: result.data,
                         generatedQuestions: result.formattedQuestions
                     }
@@ -100,13 +139,14 @@ const ActivityGenerator = () => {
                     diff: selectedDiff,
                     count: finalCount,
                     module: dynamicTopic,
-                    course: location.state?.course,
+                    course: courseTitle,
                     subject: dynamicSubject,
-                    moduleId: location.state?.moduleId,
-                    courseId: location.state?.courseId
+                    moduleId,
+                    courseId,
+                    persistFallbackToModule: Boolean(moduleId || moduleTitle)
                 }
             });
-        }, 1500);
+        }, 900);
     };
 
     const renderStep = () => {
@@ -114,14 +154,19 @@ const ActivityGenerator = () => {
             return (
                 <div className="generating-view">
                     <div className="loading-spinner"></div>
-                    <h3>Bubbles is generating your magical activity!</h3>
+                    <h3>Bubbles is generating your {selectedType || 'magical'} activity!</h3>
+                    {moduleTitle && (
+                        <p style={{ fontWeight: 700, color: '#fde68a' }}>
+                            Saving into {courseTitle ? `${courseTitle} • ` : ''}{moduleTitle}
+                        </p>
+                    )}
                     <p>Gathering sea crystals... <AppIcon icon="twemoji:gem-stone" /></p>
                 </div>
             );
         }
 
-        switch(step) {
-            case 1:
+        switch (step) {
+            case 1: {
                 const activityTypes = [
                     'Multiple Choice Questions (MCQ)', 'Quiz', 'True/False', 'Structured Essay',
                     'Fill in the Blanks', 'Match the Following', 'Sorting', 'Drag and Drop',
@@ -130,25 +175,30 @@ const ActivityGenerator = () => {
                 ];
                 return (
                     <div className="generator-step" key={step}>
-                        <h3>Step 1: Choose Activity Type</h3>
+                        <h3>Step 1: Choose Question / Activity Type</h3>
                         <div className="type-grid">
-                            {activityTypes.map(type => (
-                                <div
-                                    key={type}
-                                    className={`type-bubble glass-panel ${selectedType === type ? 'selected' : ''}`}
-                                    onClick={() => setSelectedType(type)}
-                                    onMouseEnter={() => triggerMascotVoice(type)}
-                                >
-                                    {type}
-                                </div>
-                            ))}
+                            {activityTypes.map((type) => {
+                                const meta = getQuestionTypeMeta(type);
+                                return (
+                                    <div
+                                        key={type}
+                                        className={`type-bubble glass-panel ${selectedType === type ? 'selected' : ''}`}
+                                        onClick={() => setSelectedType(type)}
+                                        onMouseEnter={() => triggerMascotVoice(type)}
+                                    >
+                                        <span style={{ marginRight: '6px' }}><AppIcon icon={meta.icon} /></span>
+                                        {type}
+                                    </div>
+                                );
+                            })}
                         </div>
                     </div>
                 );
+            }
             case 2:
                 return (
                     <div className="generator-step" key={step}>
-                        <h3>Step 2: Choose Difficulty</h3>
+                        <h3>Step 2: Choose Difficulty ({selectedType})</h3>
                         <div className="difficulty-grid">
                             <div className={`diff-card glass-panel easy ${selectedDiff === 'easy' ? 'selected' : ''}`} onClick={() => setSelectedDiff('easy')} onMouseEnter={() => triggerMascotVoice('Easy')}>Easy <AppIcon icon="twemoji:tropical-fish" /></div>
                             <div className={`diff-card glass-panel medium ${selectedDiff === 'medium' ? 'selected' : ''}`} onClick={() => setSelectedDiff('medium')} onMouseEnter={() => triggerMascotVoice('Medium')}>Medium <AppIcon icon="twemoji:dolphin" /></div>
@@ -161,7 +211,7 @@ const ActivityGenerator = () => {
                     <div className="generator-step" key={step}>
                         <h3>Step 3: Question Count</h3>
                         <div className="count-grid">
-                            {[5, 10, 15, 20].map(count => (
+                            {[5, 10, 15, 20].map((count) => (
                                 <div
                                     key={count}
                                     className={`count-bubble glass-panel ${selectedCount === count ? 'selected' : ''}`}
@@ -194,14 +244,46 @@ const ActivityGenerator = () => {
     return (
         <div className="generator-page">
             <div className="generator-card glass-panel" style={{ padding: '2rem', textAlign: 'center' }}>
-                <div className="header-content" style={{ marginBottom: '2rem' }}>
+                <div className="header-content" style={{ marginBottom: '1rem' }}>
                     {step === 1 && (
-                        <button className="back-btn" onClick={() => navigate('/notes', { state: location.state })} aria-label="Go Back">
+                        <button
+                            className="back-btn"
+                            onClick={() =>
+                                moduleTitle || courseTitle
+                                    ? navigate('/notes', { state: location.state })
+                                    : navigate(-1)
+                            }
+                            aria-label="Go Back"
+                        >
                             <svg className="back-icon" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
                         </button>
                     )}
-                    <h2 style={{ margin: 0 }}><AppIcon icon="twemoji:sparkles" /> AI Activity Generator</h2>
+                    <h2 style={{ margin: 0 }}><AppIcon icon="twemoji:sparkles" /> Multi-Agent Question Generator</h2>
                 </div>
+
+                {(courseTitle || moduleTitle) && (
+                    <div
+                        style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            padding: '6px 16px',
+                            borderRadius: '999px',
+                            background: 'rgba(16, 185, 129, 0.25)',
+                            border: '1px solid rgba(52, 211, 153, 0.6)',
+                            color: '#ffffff',
+                            fontWeight: 700,
+                            fontSize: '0.88rem',
+                            marginBottom: '1.25rem'
+                        }}
+                    >
+                        <AppIcon icon="twemoji:books" />
+                        <span>
+                            {courseTitle ? `${courseTitle}` : 'Course'}
+                            {moduleTitle ? ` • ${moduleTitle}` : ''}
+                        </span>
+                    </div>
+                )}
 
                 {!isGenerating && (
                     <div className="progress-bar">
@@ -222,7 +304,9 @@ const ActivityGenerator = () => {
                         {step < 3 ? (
                             <button className="btn-primary" onClick={handleNext}>Next</button>
                         ) : (
-                            <button className="btn-primary generate-btn" onClick={handleGenerate}>Generate Activity <AppIcon icon="twemoji:rocket" /></button>
+                            <button className="btn-primary generate-btn" onClick={handleGenerate}>
+                                Generate & Save to Module <AppIcon icon="twemoji:rocket" />
+                            </button>
                         )}
                     </div>
                 )}

@@ -14,7 +14,17 @@ const ScoreFeedback = () => {
     const score = location.state?.score ?? 4;
     const total = location.state?.total ?? 5;
     const answerHistory = location.state?.answerHistory || [];
-    const percentage = Math.round((score / total) * 100);
+    const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
+
+    const moduleCtx = (() => {
+        if (location.state?.moduleId || location.state?.module) return location.state;
+        try {
+            const raw = sessionStorage.getItem('questModuleContext');
+            return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+            return null;
+        }
+    })();
 
     const [reviewType, setReviewType] = useState(null); // 'correct' or 'wrong'
 
@@ -35,15 +45,14 @@ const ScoreFeedback = () => {
         badgeIcon = 'twemoji:3rd-place-medal';
     }
 
-    // Dynamic Recommendation / Feedback based on score
-    let areaToReview = location.state?.weakness || 'Ocean Habitats';
-    let mascotFeedback = "You did fantastic! Just review your habitats and you'll be perfect!";
-    
+    let areaToReview = location.state?.weakness || moduleCtx?.module || 'Ocean Habitats';
+    let mascotFeedback = `You did fantastic! Just review ${areaToReview} and you'll be perfect!`;
+
     if (percentage >= 90) {
         areaToReview = 'None! You are a pro!';
         mascotFeedback = 'Outstanding work! You mastered this topic completely!';
     } else if (percentage < 60) {
-        areaToReview = location.state?.weakness || 'Marine Biology Basics';
+        areaToReview = location.state?.weakness || moduleCtx?.module || 'Marine Biology Basics';
         mascotFeedback = "Don't give up! Let's review the basics and try again!";
     }
 
@@ -52,30 +61,40 @@ const ScoreFeedback = () => {
         triggerMascotVoice(`Activity Complete! You scored ${percentage} percent and earned a ${badgeLabel}!`);
     }, []);
 
-    const handleNextActivity = () => {
-        const playingLevelId = parseInt(sessionStorage.getItem('playingLevelId') || '1', 10);
-        const activeLevelId = parseInt(sessionStorage.getItem('activeLevelId') || '1', 10);
+    const playingLevelId = parseInt(sessionStorage.getItem('playingLevelId') || '1', 10);
+    const totalLevels = parseInt(sessionStorage.getItem('playingTotalLevels') || '6', 10);
+    const levelStorageKey = sessionStorage.getItem('playingLevelStorageKey') || 'activeLevelId';
 
-        // If they beat the current active level, unlock the next one
-        if (playingLevelId === activeLevelId) {
-            sessionStorage.setItem('activeLevelId', activeLevelId + 1);
+    const handleNextActivity = () => {
+        const activeLevelId = parseInt(sessionStorage.getItem(levelStorageKey) || '1', 10);
+
+        if (playingLevelId >= activeLevelId) {
+            sessionStorage.setItem(levelStorageKey, String(playingLevelId + 1));
         }
 
-        // If they beat the boss (Level 6)
-        if (playingLevelId === 6) {
-            navigate('/recommendations', { state: { score, total, answerHistory } });
+        if (playingLevelId >= totalLevels) {
+            navigate('/recommendations', { state: { ...(moduleCtx || {}), score, total, answerHistory } });
         } else {
-            navigate('/activity-map');
+            navigate('/activity-map', { state: moduleCtx || undefined });
         }
     };
 
-    const reviewItems = reviewType === 'correct' 
-        ? answerHistory.filter(h => h.isCorrect) 
-        : answerHistory.filter(h => !h.isCorrect);
+    const reviewItems =
+        reviewType === 'correct'
+            ? answerHistory.filter((h) => h.isCorrect)
+            : answerHistory.filter((h) => !h.isCorrect);
 
     return (
         <div className="score-page">
-            {showConfetti && <div className="confetti-container"><AppIcon icon="twemoji:party-popper" /><AppIcon icon="twemoji:confetti-ball" /><AppIcon icon="twemoji:sparkles" /><AppIcon icon="twemoji:confetti-ball" /><AppIcon icon="twemoji:party-popper" /></div>}
+            {showConfetti && (
+                <div className="confetti-container">
+                    <AppIcon icon="twemoji:party-popper" />
+                    <AppIcon icon="twemoji:confetti-ball" />
+                    <AppIcon icon="twemoji:sparkles" />
+                    <AppIcon icon="twemoji:confetti-ball" />
+                    <AppIcon icon="twemoji:party-popper" />
+                </div>
+            )}
 
             <div className="score-card glass-panel">
                 <h2>Activity Complete! <AppIcon icon="twemoji:trophy" /></h2>
@@ -90,25 +109,8 @@ const ScoreFeedback = () => {
                     </div>
                     <div className="rewards-earned">
                         <div className="reward"><span className="icon"><AppIcon icon="twemoji:star" /></span> +{Math.max(1, Math.round(percentage / 33))} Stars</div>
-                        {/*90–100% → 3 ⭐*/}
-                        {/*60–89%  → 2 ⭐*/}
-                        {/*0–59%   → 1 ⭐*/}
                         <div className="reward"><span className="icon"><AppIcon icon="twemoji:coin" /></span> +{percentage} Coins</div>
-                        {/*100% → 100 coins*/}
-                        {/*90%  → 90 coins*/}
-                        {/*80%  → 80 coins*/}
-                        {/*60%  → 60 coins*/}
-                        {/*40%  → 40 coins*/}
                         <div className="reward"><span className="icon"><AppIcon icon="twemoji:sparkles" /></span> +{score * 25} XP</div>
-                        {/*4/5  → 4 × 25 = 100 XP*/}
-                        {/*8/10 → 8 × 25 = 200 XP*/}
-                        {/*10/10 → 10 × 25 = 250 XP*/}
-
-                        {/*const xp = 50 + (score * 25);*/}
-                        {/* Easy	            50 XP*/}
-                        {/* Medium	        75 XP*/}
-                        {/* Hard         	100 XP*/}
-                        {/* Boss Challenge	150 XP*/}
                         {percentage >= 40 && (
                             <div className="reward badge"><span className="icon"><AppIcon icon={badgeIcon} /></span> {badgeLabel}</div>
                         )}
@@ -134,11 +136,20 @@ const ScoreFeedback = () => {
                     <p><strong>Bubbles says:</strong> "{mascotFeedback}"</p>
                 </div>
 
-                <div className="score-actions">
-                    <button className="btn-secondary" onClick={() => navigate('/activity')}>Retry Activity</button>
-                    <button className="btn-secondary" onClick={() => navigate('/generate-activity')}>try Generate Activity</button>
+                <div className="score-actions" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+                    <button className="btn-secondary" onClick={() => navigate('/activity', { state: moduleCtx || undefined })}>
+                        Retry Activity
+                    </button>
+                    {moduleCtx?.module && (
+                        <button
+                            className="btn-secondary"
+                            onClick={() => navigate('/notes', { state: { ...moduleCtx, focusActivities: true } })}
+                        >
+                            Back to Module
+                        </button>
+                    )}
                     <button className="btn-primary" onClick={handleNextActivity}>
-                        {parseInt(sessionStorage.getItem('playingLevelId') || '1', 10) === 6 ? 'Recommendations' : 'Next Activity'} <AppIcon icon="twemoji:right-arrow" />
+                        {playingLevelId >= totalLevels ? 'Recommendations' : 'Next Activity'} <AppIcon icon="twemoji:right-arrow" />
                     </button>
                 </div>
             </div>
@@ -146,9 +157,15 @@ const ScoreFeedback = () => {
             {/* Review Modal */}
             {reviewType && (
                 <div className="modal-overlay" onClick={() => setReviewType(null)}>
-                    <div className="modal-content glass-panel" onClick={e => e.stopPropagation()}>
+                    <div className="modal-content glass-panel" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h2>{reviewType === 'correct' ? <><AppIcon icon="twemoji:check-mark-button" /> Correct Answers</> : <><AppIcon icon="twemoji:cross-mark" /> Wrong Answers</>}</h2>
+                            <h2>
+                                {reviewType === 'correct' ? (
+                                    <><AppIcon icon="twemoji:check-mark-button" /> Correct Answers</>
+                                ) : (
+                                    <><AppIcon icon="twemoji:cross-mark" /> Wrong Answers</>
+                                )}
+                            </h2>
                             <button className="close-btn" onClick={() => setReviewType(null)}>×</button>
                         </div>
                         <div className="modal-body">

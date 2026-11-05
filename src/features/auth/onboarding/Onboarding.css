@@ -4,23 +4,26 @@
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  min-height: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
 }
 
 .onboarding-header {
   text-align: center;
   padding: 2rem 4rem;
-  margin-bottom: 3rem;
+  margin-bottom: 2.5rem;
+  max-width: 700px;
 }
 
 .onboarding-header h2 {
-  font-size: 2.5rem;
+  font-size: 2.3rem;
   color: var(--golden-yellow);
   margin-bottom: 0.5rem;
 }
 
 .onboarding-header p {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
+  color: #e2e8f0;
 }
 
 .grade-cards {
@@ -32,13 +35,14 @@
 }
 
 .grade-card {
-  width: 220px;
-  height: 250px;
+  width: 230px;
+  height: 270px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  position: relative;
   transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
@@ -47,6 +51,25 @@
   background: rgba(255, 255, 255, 0.2);
   border-color: var(--coral-orange);
   box-shadow: 0 15px 30px rgba(244, 162, 97, 0.3);
+}
+
+.grade-card.recommended {
+  border: 2px solid var(--aqua);
+  box-shadow: 0 0 20px rgba(0, 245, 212, 0.3);
+}
+
+.recommended-badge {
+  position: absolute;
+  top: -12px;
+  background: linear-gradient(135deg, #00f5d4, #00bbf9);
+  color: #0b132b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(0, 245, 212, 0.4);
 }
 
 .grade-card h3 {
@@ -58,4 +81,19 @@
 .grade-illustration {
   font-size: 4rem;
   border-radius: 50%;
+  margin-bottom: 0.8rem;
+}
+
+.grade-subtext {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  text-align: center;
+  padding: 0 10px;
+}
+
+.onboarding-actions {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+  justify-content: center;
 }

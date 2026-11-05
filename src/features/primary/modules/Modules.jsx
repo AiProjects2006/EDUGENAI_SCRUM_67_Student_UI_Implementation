@@ -4,6 +4,7 @@ import { useOceanAudio } from '../../../context/AudioContext';
 import { useSaved } from '../../../context/SavedContext';
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
 import { fetchCourseModules, fetchAllSlideCounts } from '../../../services/CourseService';
+import aiService, { getQuestionTypeMeta } from '../../../services/AIService';
 import './Modules.css';
 
 const Modules = () => {
@@ -29,6 +30,7 @@ const Modules = () => {
 
   const [apiModules, setApiModules] = useState([]);
   const [slideCounts, setSlideCounts] = useState({});
+  const [activitySummary, setActivitySummary] = useState({});
   const isLoadingRef = useRef(false);
 
   useEffect(() => {
@@ -39,17 +41,23 @@ const Modules = () => {
       isLoadingRef.current = true;
       try {
         const mods = await fetchCourseModules(courseId, courseTitle).catch(() => []);
-        const modIds = (mods || []).map(m => m.moduleId || m.id);
-        const counts = await fetchAllSlideCounts(modIds).catch(() => ({}));
+        const safeMods = Array.isArray(mods) ? mods : [];
+        const modIds = safeMods.map((m) => m.moduleId || m.id);
+        const [counts, actSummary] = await Promise.all([
+          fetchAllSlideCounts(modIds).catch(() => ({})),
+          aiService.fetchModuleActivitySummary(safeMods, courseId, courseTitle).catch(() => ({}))
+        ]);
 
         if (active) {
-          setApiModules(Array.isArray(mods) ? mods : []);
+          setApiModules(safeMods);
           setSlideCounts(counts && typeof counts === 'object' ? counts : {});
+          setActivitySummary(actSummary && typeof actSummary === 'object' ? actSummary : {});
         }
       } catch (err) {
         if (active) {
           setApiModules([]);
           setSlideCounts({});
+          setActivitySummary({});
         }
       } finally {
         isLoadingRef.current = false;
@@ -66,12 +74,17 @@ const Modules = () => {
       if (typeof BroadcastChannel !== 'undefined') {
         channel = new BroadcastChannel('edugenai_channel');
         channel.onmessage = (event) => {
-          if (!event.data || event.data.type === 'MODULES_UPDATED' || event.data.type === 'SLIDES_UPDATED') {
+          if (
+            !event.data ||
+            event.data.type === 'MODULES_UPDATED' ||
+            event.data.type === 'SLIDES_UPDATED' ||
+            event.data.type === 'ACTIVITY_PUBLISHED'
+          ) {
             load();
           }
         };
       }
-    } catch (_) { }
+    } catch (_) {}
 
     const interval = setInterval(load, 8000);
 
@@ -85,7 +98,7 @@ const Modules = () => {
   }, [courseId, courseTitle]);
 
   const modules = apiModules;
-  const completedCount = modules.filter(m => m.status === 'completed').length;
+  const completedCount = modules.filter((m) => m.status === 'completed').length;
   const totalCount = modules.length;
 
   return (
@@ -109,6 +122,7 @@ const Modules = () => {
           {modules.map((module, index) => {
             const modId = module.moduleId || module.id;
             const numSlides = slideCounts[modId] || 0;
+            const modActs = activitySummary[modId] || { count: 0, types: [] };
 
             return (
               <div key={modId} className="module-path-item">
@@ -116,11 +130,16 @@ const Modules = () => {
                   <div className="module-icon"><AppIcon icon={module.image} /></div>
                   <div className="module-content">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                         <p className="module-subtitle">Module {index + 1}</p>
                         {numSlides > 0 && (
-                          <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.4)', padding: '2px 8px', borderRadius: '12px', fontWeight: 'bold' }}>
+                          <span className="module-meta-pill">
                             <AppIcon icon="twemoji:books" /> {numSlides} {numSlides === 1 ? 'Slide' : 'Slides'}
+                          </span>
+                        )}
+                        {modActs.count > 0 && (
+                          <span className="module-meta-pill module-act-count-pill">
+                            <AppIcon icon="twemoji:sparkles" /> {modActs.count} {modActs.count === 1 ? 'Activity' : 'Activities'}
                           </span>
                         )}
                       </div>
@@ -140,28 +159,69 @@ const Modules = () => {
                         <AppIcon icon="twemoji:star" />
                       </button>
                     </div>
+
                     <h3>{module.title}</h3>
                     {module.description && (
                       <p style={{ fontSize: '12px', opacity: 0.85, margin: '4px 0 10px' }}>{module.description}</p>
                     )}
 
+                    {/* Show Generated Question Types inside the Course's Module Card */}
+                    {modActs.types.length > 0 && (
+                      <div className="module-question-type-badges">
+                        {modActs.types.map((qType) => {
+                          const meta = getQuestionTypeMeta(qType);
+                          return (
+                            <span
+                              key={qType}
+                              className="module-qtype-chip"
+                              style={{ borderColor: meta.color, background: `${meta.color}28` }}
+                            >
+                              <AppIcon icon={meta.icon} /> {meta.shortLabel}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+
                     {module.status === 'locked' ? (
                       <button className="btn-secondary disabled">Locked <AppIcon icon="twemoji:locked" /></button>
                     ) : (
-                      <button
-                        className="btn-primary"
-                        onClick={() => navigate('/notes', {
-                          state: {
-                            module: module.title,
-                            moduleId: modId,
-                            courseId: courseId,
-                            course: courseTitle,
-                            subject: courseSubject
-                          }
-                        })}
-                      >
-                        {module.status === 'completed' ? <><AppIcon icon="twemoji:check-mark-button" /> Review Slides</> : <><AppIcon icon="twemoji:play-button" /> Start Learning</>}
-                      </button>
+                      <div className="module-card-actions">
+                        <button
+                          className="btn-primary"
+                          onClick={() => navigate('/notes', {
+                            state: {
+                              module: module.title,
+                              moduleId: modId,
+                              courseId: courseId,
+                              course: courseTitle,
+                              subject: courseSubject
+                            }
+                          })}
+                        >
+                          {module.status === 'completed'
+                            ? <><AppIcon icon="twemoji:check-mark-button" /> Review Slides</>
+                            : <><AppIcon icon="twemoji:play-button" /> Start Learning</>}
+                        </button>
+
+                        {modActs.count > 0 && (
+                          <button
+                            className="btn-secondary module-activities-jump-btn"
+                            onClick={() => navigate('/notes', {
+                              state: {
+                                module: module.title,
+                                moduleId: modId,
+                                courseId: courseId,
+                                course: courseTitle,
+                                subject: courseSubject,
+                                focusActivities: true
+                              }
+                            })}
+                          >
+                            <AppIcon icon="twemoji:video-game" /> Question Types ({modActs.count})
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>

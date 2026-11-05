@@ -1,16 +1,25 @@
-import React from 'react';
-import { Outlet } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import TopNavigation from '../TopNavigation/TopNavigation';
 import BubblesMascot from '../../mascot/BubblesMascot/BubblesMascot';
 import OceanBackground from '../OceanBackground/OceanBackground';
 import { useOceanAudio } from '../../../context/AudioContext';
 import { useUser } from '../../../context/UserContext';
+import { isStudentAuthenticated } from '../../../services/AuthService';
 import { AppIcon } from '../../common/AppIcon/AppIcon';
 import './OceanLayout.css';
 
 const OceanLayout = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const { isVoiceEnabled, isBgmPlaying, toggleVoiceSystem, toggleBgmSystem } = useOceanAudio();
   const { updateUser } = useUser();
+
+  useEffect(() => {
+    if (!isStudentAuthenticated()) {
+      navigate('/login', { replace: true, state: { from: location.pathname } });
+    }
+  }, [navigate, location.pathname]);
 
   const handleToggleVoice = () => {
     toggleVoiceSystem();

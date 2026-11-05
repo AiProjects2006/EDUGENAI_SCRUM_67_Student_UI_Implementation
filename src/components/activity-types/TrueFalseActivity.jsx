@@ -1,9 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AppIcon } from '../common/AppIcon/AppIcon';
 
 const TrueFalseActivity = ({ data, onAnswerSubmit }) => {
   const [selectedOption, setSelectedOption] = useState(null);
   const [showResult, setShowResult] = useState(false);
+
+  const normalizedCorrect =
+    String(data.correctAnswer || 'True').trim().toLowerCase() === 'false' ? 'False' : 'True';
+
+  useEffect(() => {
+    setSelectedOption(null);
+    setShowResult(false);
+  }, [data]);
 
   const handleOptionClick = (option) => {
     if (showResult) return;
@@ -11,13 +19,17 @@ const TrueFalseActivity = ({ data, onAnswerSubmit }) => {
   };
 
   const handleSubmit = () => {
-    if (!selectedOption) return;
-    
+    if (!selectedOption || showResult) return;
+
     setShowResult(true);
-    const isCorrect = selectedOption === data.correctAnswer;
-    
+    const isCorrect = selectedOption === normalizedCorrect;
+
     if (onAnswerSubmit) {
-      onAnswerSubmit(isCorrect, isCorrect ? data.correctFeedback : data.incorrectFeedback, selectedOption);
+      onAnswerSubmit(
+        isCorrect,
+        isCorrect ? data.correctFeedback : data.incorrectFeedback,
+        selectedOption
+      );
     }
   };
 
@@ -27,17 +39,17 @@ const TrueFalseActivity = ({ data, onAnswerSubmit }) => {
         {data.icon && <AppIcon icon={data.icon} />}{' '}
         {data.question}
       </h2>
-      
+
       <div className="tf-options-container">
-        <div 
-          className={`tf-card glass-panel true-card ${selectedOption === 'True' ? 'selected' : ''} ${showResult && data.correctAnswer === 'True' ? 'correct-answer' : ''} ${showResult && selectedOption === 'True' && data.correctAnswer !== 'True' ? 'wrong-answer' : ''}`}
+        <div
+          className={`tf-card glass-panel true-card ${selectedOption === 'True' ? 'selected' : ''} ${showResult && normalizedCorrect === 'True' ? 'correct-answer' : ''} ${showResult && selectedOption === 'True' && normalizedCorrect !== 'True' ? 'wrong-answer' : ''}`}
           onClick={() => handleOptionClick('True')}
         >
           <AppIcon icon="twemoji:check-mark-button" /> TRUE
         </div>
-        
-        <div 
-          className={`tf-card glass-panel false-card ${selectedOption === 'False' ? 'selected' : ''} ${showResult && data.correctAnswer === 'False' ? 'correct-answer' : ''} ${showResult && selectedOption === 'False' && data.correctAnswer !== 'False' ? 'wrong-answer' : ''}`}
+
+        <div
+          className={`tf-card glass-panel false-card ${selectedOption === 'False' ? 'selected' : ''} ${showResult && normalizedCorrect === 'False' ? 'correct-answer' : ''} ${showResult && selectedOption === 'False' && normalizedCorrect !== 'False' ? 'wrong-answer' : ''}`}
           onClick={() => handleOptionClick('False')}
         >
           <AppIcon icon="twemoji:cross-mark" /> FALSE
@@ -45,8 +57,8 @@ const TrueFalseActivity = ({ data, onAnswerSubmit }) => {
       </div>
 
       <div className="activity-actions">
-        <button 
-          className="btn-primary" 
+        <button
+          className="btn-primary"
           disabled={!selectedOption || showResult}
           onClick={handleSubmit}
         >

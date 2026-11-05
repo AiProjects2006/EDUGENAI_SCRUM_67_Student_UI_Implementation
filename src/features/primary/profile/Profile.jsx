@@ -6,7 +6,7 @@ import './Profile.css';
 
 const Profile = ({ onClose }) => {
   const navigate = useNavigate();
-  const { user } = useUser();
+  const { user, logout } = useUser();
 
   return (
     <div 
@@ -87,7 +87,8 @@ const Profile = ({ onClose }) => {
           sessionStorage.clear();
           localStorage.removeItem('ocean_progress'); 
           onClose();
-          navigate('/login');
+          if (logout) logout();
+          navigate('/');
         }}>
           Logout
         </button>

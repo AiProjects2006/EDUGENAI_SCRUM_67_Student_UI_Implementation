@@ -1,19 +1,25 @@
 import React from 'react';
-import { AppIcon } from '../../../../../components/common/AppIcon/AppIcon';
+import { OCEAN_STAGES } from '../../../activity-map/oceanStages';
 
-const AchievementCard = ({ badges }) => {
+const AchievementCard = () => {
   return (
-    <div className="achievements-section ocean-card">
-      <h3>Recent Badges</h3>
-      <div className="badges-grid">
-        {badges.map((badge, index) => (
-          <div key={index} className={`badge-item ${badge.tier} glass-panel`}>
-            <div className="badge-icon">
-              {typeof badge.icon === 'string' && badge.icon.startsWith('twemoji:') ? 
-                <AppIcon icon={badge.icon} /> : badge.icon}
-            </div>
-            <p>{badge.name}</p>
-          </div>
+    <div className="achievements-section ocean-card batches-card">
+      <div className="card-header batches-card-header">
+        <h3>Batches you can earn</h3>
+      </div>
+
+      <div className="batch-journey" aria-label="Five ocean batches you can earn">
+        {OCEAN_STAGES.map((stage) => (
+            <article
+              key={stage.stageKey}
+              className={`batch-stage-card ${stage.rewardTier} is-active`}
+            >
+              <img src={stage.image} alt="" className="batch-stage-image" />
+              <h4>{stage.rewardName}</h4>
+              <p>
+                Complete Stage {stage.stageNumber} &ndash; {stage.shortTitle} (40%+)
+              </p>
+            </article>
         ))}
       </div>
     </div>

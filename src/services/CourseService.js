@@ -3,6 +3,31 @@ const COURSE_SERVICE_URL = import.meta.env.VITE_COURSE_SERVICE_URL || 'http://lo
 const BACKOFFICE_URL = import.meta.env.VITE_BACKOFFICE_URL || 'http://localhost:8086';
 const RESOURCE_SERVICE_URL = import.meta.env.VITE_RESOURCE_SERVICE_URL || 'http://localhost:8085';
 
+<<<<<<< Updated upstream
+=======
+const isJwtToken = (tok) => {
+  if (typeof tok !== 'string') return false;
+  const parts = tok.split('.');
+  if (parts.length !== 3 || parts[0].length < 8) return false;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if (payload && typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now() + 15000) {
+      try {
+        if (localStorage.getItem('access_token') === tok) {
+          localStorage.setItem('access_token', 'session_active');
+        }
+      } catch (_) {}
+      return false;
+    }
+    return true;
+  } catch (_) {
+    return false;
+  }
+};
+
+>>>>>>> Stashed changes
 const request = async (path, options = {}) => {
   const method = (options.method || "GET").toUpperCase();
 
@@ -67,13 +92,122 @@ const MODULE_ICONS = [
   'twemoji:ledger'
 ];
 
+<<<<<<< Updated upstream
+=======
+// Purge obsolete junk test & hardcoded mock courses
+const JUNK_TEST_TITLES = [
+  'test new course',
+  'science explorer',
+  'test course 999',
+  'direct gateway',
+  'primary science',
+  'junior science',
+  'elementary mathematics',
+  'english grammar'
+];
+
+export const isJunkTestCourse = (course) => {
+  if (!course) return false;
+  const t = (course.title || course.name || '').trim().toLowerCase();
+  return JUNK_TEST_TITLES.some((junk) => t.includes(junk));
+};
+
+export const isLegacyDefaultCourse = isJunkTestCourse;
+
+export const isLegacyDefaultModule = (module) => {
+  if (!module) return false;
+  const t = (module.title || module.name || '').trim().toLowerCase();
+  return JUNK_TEST_TITLES.some((junk) => t.includes(junk));
+};
+
+export const isLegacyDefaultSlide = (slide) => {
+  if (!slide) return false;
+  const t = (slide.title || '').trim().toLowerCase();
+  return JUNK_TEST_TITLES.some((junk) => t.includes(junk));
+};
+
+// Automatically purge junk test courses from all client localStorage keys
+export const purgeJunkCourses = () => {
+  if (typeof window === 'undefined') return;
+  const keys = ['courses', 'creator_courses', 'admin_courses', 'student_courses', 'published_courses'];
+  keys.forEach((key) => {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((c) => !isJunkTestCourse(c));
+          if (cleaned.length !== parsed.length) {
+            localStorage.setItem(key, JSON.stringify(cleaned));
+          }
+        }
+      }
+    } catch (_) { }
+  });
+};
+
+if (typeof window !== 'undefined') {
+  purgeJunkCourses();
+}
+
+const isPlaceholderCreator = (name = '') => {
+  const clean = String(name || '').trim().toLowerCase();
+  return !clean || clean === 'alex rivers' || clean === 'content creator' || clean === 'unknown';
+};
+
+const pickCreatorName = (...candidates) => {
+  for (const c of candidates) {
+    if (c && typeof c === 'string' && !isPlaceholderCreator(c)) {
+      return c.trim();
+    }
+  }
+  for (const c of candidates) {
+    if (c && typeof c === 'string' && c.trim()) {
+      return c.trim();
+    }
+  }
+  return 'EduGen Content Creator';
+};
+
+const mergeCourseRecord = (existing, incoming) => {
+  const existingCreator = existing.creatorName || existing.creator || existing.author;
+  const incomingCreator = incoming.creatorName || incoming.creator || incoming.author;
+  return {
+    ...incoming,
+    ...existing,
+    courseId: existing.courseId || existing.id || incoming.courseId || incoming.id,
+    id: existing.id || existing.courseId || incoming.id || incoming.courseId,
+    title: existing.title || existing.name || incoming.title || incoming.name,
+    subject: existing.subject || incoming.subject,
+    subjectId: existing.subjectId || incoming.subjectId,
+    gradeLevel: existing.gradeLevel || existing.grade || incoming.gradeLevel || incoming.grade,
+    description:
+      (existing.description && existing.description.trim()) ||
+      (incoming.description && incoming.description.trim()) ||
+      '',
+    creatorId: existing.creatorId || incoming.creatorId || null,
+    creatorName: pickCreatorName(existingCreator, incomingCreator),
+    creator: pickCreatorName(existingCreator, incomingCreator),
+    creatorEmail: existing.creatorEmail || incoming.creatorEmail || null,
+    creatorAvatar: existing.creatorAvatar || incoming.creatorAvatar || null,
+    thumbnailUrl:
+      existing.thumbnailUrl || existing.thumbnail || incoming.thumbnailUrl || incoming.thumbnail || null,
+    enrolledStudents: Math.max(
+      Number(existing.enrolledStudents || existing.studentsCount || 0),
+      Number(incoming.enrolledStudents || incoming.studentsCount || 0)
+    ),
+    status: existing.status || incoming.status
+  };
+};
+
+>>>>>>> Stashed changes
 /**
- * Deduplicate courses by normalized title and ID so no course appears more than once.
+ * Deduplicate courses by normalized title and ID while merging creator & description metadata across sources.
  */
 export const deduplicateCourses = (courses = []) => {
   if (!Array.isArray(courses)) return [];
-  const seenTitles = new Set();
-  const seenIds = new Set();
+  const byTitle = new Map();
+  const byId = new Map();
   const result = [];
 
   for (const c of courses) {
@@ -81,13 +215,21 @@ export const deduplicateCourses = (courses = []) => {
     const titleKey = (c.title || c.name || '').trim().toLowerCase();
     const idKey = String(c.courseId || c.id || '');
 
-    if (titleKey && seenTitles.has(titleKey)) continue;
-    if (idKey && seenIds.has(idKey)) continue;
+    const existingIdx =
+      (idKey && byId.has(idKey) ? byId.get(idKey) : undefined) ??
+      (titleKey && byTitle.has(titleKey) ? byTitle.get(titleKey) : undefined);
 
-    if (titleKey) seenTitles.add(titleKey);
-    if (idKey) seenIds.add(idKey);
+    if (existingIdx !== undefined) {
+      result[existingIdx] = mergeCourseRecord(result[existingIdx], c);
+      if (idKey) byId.set(idKey, existingIdx);
+      if (titleKey) byTitle.set(titleKey, existingIdx);
+      continue;
+    }
 
-    result.push(c);
+    const idx = result.length;
+    result.push({ ...c });
+    if (titleKey) byTitle.set(titleKey, idx);
+    if (idKey) byId.set(idKey, idx);
   }
 
   return result;
@@ -177,11 +319,26 @@ export const fetchPublishedCourses = async () => {
         (course.subjectId ? subjectMap[course.subjectId] : null) ||
         'General';
 
+      const creatorName = pickCreatorName(
+        course.creatorName,
+        course.creator,
+        course.author
+      );
+
       return {
         id: course.courseId || course.id,
         courseId: course.courseId || course.id,
         title: (course.title || course.name || 'Untitled Course').trim(),
         subject: subjectName,
+        gradeLevel: course.gradeLevel || course.grade || 'Grades 3–5',
+        description:
+          (course.description || '').trim() ||
+          `Explore interactive ${subjectName} lessons, visual notes, and fun activities crafted for curious young explorers.`,
+        creatorId: course.creatorId || null,
+        creatorName,
+        creatorEmail: course.creatorEmail || null,
+        creatorAvatar: course.creatorAvatar || null,
+        enrolledStudents: Number(course.enrolledStudents || course.studentsCount || 0),
         status: 'unlocked',
         image: iconForSubject(subjectName),
         thumbnailUrl: course.thumbnailUrl || course.thumbnail || null

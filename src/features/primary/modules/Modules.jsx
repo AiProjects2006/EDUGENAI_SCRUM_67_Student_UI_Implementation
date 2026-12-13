@@ -1,15 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useOceanAudio } from '../../../context/AudioContext';
+import { useProgress } from '../../../context/ProgressContext';
 import { useSaved } from '../../../context/SavedContext';
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
 import { fetchCourseModules, fetchAllSlideCounts } from '../../../services/CourseService';
+<<<<<<< Updated upstream
+=======
+import aiService from '../../../services/AIService';
+import { getCourseStageProgress, isCourseActivityMapComplete } from '../activity-map/oceanStages';
+>>>>>>> Stashed changes
 import './Modules.css';
 
 const Modules = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { triggerMascotVoice } = useOceanAudio();
+  const { progress } = useProgress();
   const { saveItem, removeItem, isSaved } = useSaved();
   const courseTitle = location.state?.course || 'Geometry Basics';
   const courseId = location.state?.courseId;
@@ -54,8 +61,21 @@ const Modules = () => {
     try {
       if (typeof BroadcastChannel !== 'undefined') {
         channel = new BroadcastChannel('edugenai_channel');
+<<<<<<< Updated upstream
         channel.onmessage = () => {
           load();
+=======
+        channel.onmessage = (event) => {
+          if (
+            !event.data ||
+            event.data.type === 'MODULES_UPDATED' ||
+            event.data.type === 'SLIDES_UPDATED' ||
+            event.data.type === 'ACTIVITY_PUBLISHED' ||
+            event.data.type === 'STUDENT_PRACTICE_UPDATED'
+          ) {
+            load();
+          }
+>>>>>>> Stashed changes
         };
       }
     } catch (_) {}
@@ -73,7 +93,28 @@ const Modules = () => {
   }, [courseId]);
 
   const modules = apiModules;
+<<<<<<< Updated upstream
   const completedCount = modules.filter(m => m.status === 'completed').length;
+=======
+  const completedMap = progress.completedMapActivities || {};
+  const courseModuleIds = modules.map((module) => module.moduleId || module.id);
+  const courseStageOptions = {
+    completedMap,
+    courseId,
+    courseTitle,
+    moduleIds: courseModuleIds
+  };
+  const courseStageProgress = getCourseStageProgress(courseStageOptions);
+  const courseMapComplete = isCourseActivityMapComplete(courseStageOptions);
+
+  const completedCount = modules.filter((m) => {
+    const mId = m.moduleId || m.id;
+    return (
+      m.status === 'completed' ||
+      Boolean(progress.completedModules?.[String(mId)])
+    );
+  }).length;
+>>>>>>> Stashed changes
   const totalCount = modules.length;
 
   return (
@@ -85,7 +126,7 @@ const Modules = () => {
           </button>
           <h2><AppIcon icon="twemoji:triangular-ruler" /> {courseTitle}</h2>
         </div>
-        <p className="progress-text"><AppIcon icon="twemoji:star" /> Progress: {completedCount}/{totalCount} Modules Completed</p>
+        <p className="progress-text"><AppIcon icon="twemoji:compass" /> Progress: {completedCount}/{totalCount} Modules Completed</p>
       </div>
 
       {modules.length === 0 ? (
@@ -95,8 +136,14 @@ const Modules = () => {
       ) : (
         <div className="modules-adventure-path">
           {modules.map((module, index) => {
+<<<<<<< Updated upstream
           const modId = module.moduleId || module.id;
           const numSlides = slideCounts[modId] || (modId === 1 ? 3 : 0);
+=======
+            const modId = module.moduleId || module.id;
+            const numSlides = slideCounts[modId] || 0;
+            const modActs = activitySummary[modId] || { count: 0, types: [], creatorActivities: [] };
+>>>>>>> Stashed changes
 
           return (
             <div key={modId} className="module-path-item">
@@ -112,6 +159,7 @@ const Modules = () => {
                         </span>
                       )}
                     </div>
+<<<<<<< Updated upstream
                     <button 
                       className={`gamified-star-btn ${isSaved(`module-${modId}`, 'Modules') ? 'saved' : ''}`}
                       onClick={(e) => {
@@ -127,6 +175,54 @@ const Modules = () => {
                     >
                       <AppIcon icon="twemoji:star" />
                     </button>
+=======
+
+                    <h3>{module.title}</h3>
+                    {module.description && (
+                      <p style={{ fontSize: '12px', opacity: 0.85, margin: '4px 0 10px' }}>{module.description}</p>
+                    )}
+
+                    {module.status === 'locked' ? (
+                      <button className="btn-secondary disabled">Locked <AppIcon icon="twemoji:locked" /></button>
+                    ) : (
+                      <div className="module-card-actions">
+                        <button
+                          className="btn-primary"
+                          onClick={() => navigate('/notes', {
+                            state: {
+                              module: module.title,
+                              moduleId: modId,
+                              courseId: courseId,
+                              course: courseTitle,
+                              subject: courseSubject
+                            }
+                          })}
+                        >
+                          {module.status === 'completed'
+                            ? <><AppIcon icon="twemoji:check-mark-button" /> Review Slides</>
+                            : <><AppIcon icon="twemoji:play-button" /> Start Learning</>}
+                        </button>
+
+                        {modActs.count > 0 && (
+                          <button
+                            className="btn-secondary module-activities-jump-btn"
+                            onClick={() => navigate('/notes', {
+                              state: {
+                                module: module.title,
+                                moduleId: modId,
+                                courseId: courseId,
+                                course: courseTitle,
+                                subject: courseSubject,
+                                focusActivities: true
+                              }
+                            })}
+                          >
+                            <AppIcon icon="twemoji:video-game" /> Practice ({modActs.count})
+                          </button>
+                        )}
+                      </div>
+                    )}
+>>>>>>> Stashed changes
                   </div>
                   <h3>{module.title}</h3>
                   {module.description && (
@@ -152,6 +248,7 @@ const Modules = () => {
                   )}
                 </div>
               </div>
+<<<<<<< Updated upstream
               {index < modules.length - 1 && <div className="path-connector"></div>}
             </div>
           );
@@ -160,6 +257,49 @@ const Modules = () => {
      )}
    </div>
  );
+=======
+            );
+          })}
+        </div>
+      )}
+
+      <section className={`course-map-launcher glass-panel ${courseMapComplete ? 'is-complete' : ''}`}>
+        <div className="course-map-launcher-icon" aria-hidden="true">
+          <AppIcon icon={courseMapComplete ? 'twemoji:check-mark-button' : 'twemoji:world-map'} />
+        </div>
+        <div className="course-map-launcher-content">
+          <span className="course-map-launcher-kicker">COURSE COMPLETION PATH</span>
+          <h3>{courseMapComplete ? 'Course completed!' : 'Complete this course through the Activity Map'}</h3>
+          <p>
+            Every course has its own five-stage map. Score 40% or higher on each stage
+            to unlock all five batches and finish this course.
+          </p>
+          <div className="course-map-progress-row">
+            <span>{courseStageProgress.length}/5 stages complete</span>
+            <div className="course-map-progress-track" aria-hidden="true">
+              <span style={{ width: `${(courseStageProgress.length / 5) * 100}%` }} />
+            </div>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="btn-primary course-map-launcher-btn"
+          onClick={() => navigate('/activity-map', {
+            state: {
+              course: courseTitle,
+              courseId,
+              subject: courseSubject,
+              from: 'modules'
+            }
+          })}
+        >
+          {courseMapComplete ? 'Review Activity Map' : 'Open Activity Map'}
+          <AppIcon icon="twemoji:arrow-right" />
+        </button>
+      </section>
+    </div>
+  );
+>>>>>>> Stashed changes
 };
 
 export default Modules;

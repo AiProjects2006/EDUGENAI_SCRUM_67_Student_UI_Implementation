@@ -3,6 +3,12 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useUser } from '../../../context/UserContext';
 import { AppIcon } from '../../common/AppIcon/AppIcon';
 import Profile from '../../../features/primary/profile/Profile';
+import {
+  LEARNING_STYLE_OPTIONS,
+  DIFFICULTY_OPTIONS,
+  fetchStudentLearningPreference,
+  saveStudentLearningPreference
+} from '../../../services/RecommendationService';
 import './TopNavigation.css';
 
 const TopNavigation = () => {
@@ -46,14 +52,22 @@ const TopNavigation = () => {
   const [alerts, setAlerts] = useState({ 
     missions: user.missionRemindersEnabled ?? true 
   });
+  const [prefStyle, setPrefStyle] = useState(user.learningStyle || 'INTERACTIVE');
+  const [prefDifficulty, setPrefDifficulty] = useState(user.difficultyLevel || 'ADAPTIVE');
 
   useEffect(() => {
     if (settingsOpen) {
       setAlerts({
         missions: user.missionRemindersEnabled ?? true
       });
+      fetchStudentLearningPreference(user)
+        .then((pref) => {
+          if (pref?.learningStyle) setPrefStyle(pref.learningStyle);
+          if (pref?.difficultyLevel) setPrefDifficulty(pref.difficultyLevel);
+        })
+        .catch(() => {});
     }
-  }, [settingsOpen, user.missionRemindersEnabled]);
+  }, [settingsOpen, user.missionRemindersEnabled, user]);
 
   return (
     <>
@@ -254,6 +268,36 @@ const TopNavigation = () => {
               </div>
             </div>
 
+            <div className="settings-section" style={{ marginBottom: '20px' }}>
+              <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><AppIcon icon="twemoji:sparkles" /> Learning Preferences</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', marginBottom: '4px', opacity: 0.9 }}>Learning Style</label>
+                  <select
+                    value={prefStyle}
+                    onChange={(e) => setPrefStyle(e.target.value)}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '10px', background: 'rgba(15,23,42,0.75)', color: '#fff', border: '1px solid rgba(102,242,255,0.45)' }}
+                  >
+                    {LEARNING_STYLE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', marginBottom: '4px', opacity: 0.9 }}>Difficulty Level</label>
+                  <select
+                    value={prefDifficulty}
+                    onChange={(e) => setPrefDifficulty(e.target.value)}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '10px', background: 'rgba(15,23,42,0.75)', color: '#fff', border: '1px solid rgba(102,242,255,0.45)' }}
+                  >
+                    {DIFFICULTY_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
             <div className="settings-section" style={{ marginBottom: '25px' }}>
               <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><AppIcon icon="twemoji:bell" /> Mascot Alerts</h3>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.1)', padding: '10px 15px', borderRadius: '10px' }}>
@@ -267,9 +311,15 @@ const TopNavigation = () => {
             <button 
               className="btn-primary" 
               style={{ width: '100%' }} 
-              onClick={() => {
+              onClick={async () => {
+                await saveStudentLearningPreference(user, {
+                  learningStyle: prefStyle,
+                  difficultyLevel: prefDifficulty
+                });
                 updateUser({
-                  missionRemindersEnabled: alerts.missions
+                  missionRemindersEnabled: alerts.missions,
+                  learningStyle: prefStyle,
+                  difficultyLevel: prefDifficulty
                 });
                 setSettingsOpen(false);
               }}

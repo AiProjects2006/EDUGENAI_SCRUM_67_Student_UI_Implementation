@@ -294,24 +294,23 @@ export const mockActivities = [
   },
 
   // ==========================================
-  // LEVEL 6: Kraken Challenge (Boss - Timed & Challenge Quiz)
+  // LEVEL 6: Kraken Challenge (Boss - Problem Solving & Application)
   // ==========================================
   {
     id: 601,
     level: 6,
-    activityType: 'TIMED_QUIZ',
+    activityType: 'MCQ',
     question: "Quick! What is 9 × 5?",
-    icon: "twemoji:stopwatch",
+    icon: "twemoji:question-mark",
     options: ["35", "40", "45", "50"],
     correctAnswer: "45",
-    timeLimitSeconds: 20,
     correctFeedback: "Fast and accurate!",
     incorrectFeedback: "Not quite! 9 × 5 is 45."
   },
   {
     id: 602,
     level: 6,
-    activityType: 'CHALLENGE_QUIZ',
+    activityType: 'PROBLEM_SOLVING',
     question: "A farmer has 4 chickens. Each lays 3 eggs. He uses 5 eggs to make breakfast. How many eggs are left?",
     icon: "twemoji:chicken",
     correctAnswer: "7",
@@ -321,19 +320,18 @@ export const mockActivities = [
   {
     id: 603,
     level: 6,
-    activityType: 'TIMED_QUIZ',
-    question: "Quick! What is the capital of France?",
-    icon: "twemoji:stopwatch",
+    activityType: 'MCQ',
+    question: "What is the capital of France?",
+    icon: "twemoji:globe-with-meridians",
     options: ["London", "Berlin", "Paris", "Madrid"],
     correctAnswer: "Paris",
-    timeLimitSeconds: 15,
     correctFeedback: "Fast and correct!",
     incorrectFeedback: "Not quite!"
   },
   {
     id: 604,
     level: 6,
-    activityType: 'CHALLENGE_QUIZ',
+    activityType: 'SHORT_ANSWER',
     question: "What comes next in the sequence: 2, 4, 8, 16, ___?",
     icon: "twemoji:chart-increasing",
     correctAnswer: "32",
@@ -343,12 +341,11 @@ export const mockActivities = [
   {
     id: 605,
     level: 6,
-    activityType: 'TIMED_QUIZ',
-    question: "Quick! Which gas do plants absorb from the air?",
-    icon: "twemoji:stopwatch",
+    activityType: 'APPLICATION',
+    question: "Which gas do plants absorb from the air to make food?",
+    icon: "twemoji:seedling",
     options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"],
     correctAnswer: "Carbon Dioxide",
-    timeLimitSeconds: 15,
     correctFeedback: "Exactly!",
     incorrectFeedback: "Try again! It's what we breathe out."
   },
@@ -371,11 +368,12 @@ export const mockActivities = [
   {
     id: 902,
     level: 99,
-    activityType: 'STRUCTURED_ESSAY',
+    activityType: 'APPLICATION',
     question: "Write a short paragraph explaining why water is important for living things on Earth.",
     icon: "twemoji:memo",
-    correctAnswer: "Water", // Very loose validation for the mock
-    correctFeedback: "Excellent essay! You explained the concepts perfectly.",
+    correctAnswer: "Water",
+    keywords: ["water", "plants", "animals", "living"],
+    correctFeedback: "Excellent application! You explained the concepts clearly.",
     incorrectFeedback: "Try adding more details about how plants and animals use water."
   },
   {

@@ -24,6 +24,22 @@ export const UserProvider = ({ children }) => {
     }
   }, [user.theme]);
 
+  useEffect(() => {
+    const syncFromStorage = () => {
+      const saved = getCurrentStudentUser();
+      if (!saved) return;
+      setUser((prev) => ({
+        ...prev,
+        ...saved,
+        grade: saved.grade || prev.grade || 'Grade 4',
+        avatar: saved.avatar || prev.avatar || 'twemoji:boy',
+        theme: saved.theme || prev.theme || 'daytime'
+      }));
+    };
+    window.addEventListener('storage', syncFromStorage);
+    return () => window.removeEventListener('storage', syncFromStorage);
+  }, []);
+
   const updateUser = (newData) => {
     setUser((prev) => ({ ...prev, ...newData }));
   };

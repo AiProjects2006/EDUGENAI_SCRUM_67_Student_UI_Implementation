@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useOceanAudio } from '../../../context/AudioContext';
 import { useProgress } from '../../../context/ProgressContext';
@@ -9,17 +9,29 @@ const GenerateActivityScore = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { triggerMascotVoice } = useOceanAudio();
-  const { incrementActivities, addStars, incrementCourses, updateSubjectProgress } = useProgress();
+  const { recordPracticeResult } = useProgress();
   const [showConfetti, setShowConfetti] = useState(false);
+  const recordedRef = useRef(false);
 
-  const score = location.state?.score ?? 4;
-  const total = location.state?.total ?? 5;
+  const score = location.state?.score ?? 0;
+  const total = location.state?.total ?? 0;
   const answerHistory = location.state?.answerHistory || [];
+<<<<<<< Updated upstream
   const percentage = Math.round((score / total) * 100);
+=======
+  const analysisResult = location.state?.analysisResult || null;
+  const percentage =
+    location.state?.percentage !== undefined
+      ? Math.round(Number(location.state.percentage))
+      : total > 0
+        ? Math.round((score / total) * 100)
+        : 0;
+>>>>>>> Stashed changes
 
-  const [reviewType, setReviewType] = useState(null); // 'correct' or 'wrong'
+  const [reviewType, setReviewType] = useState(null);
 
   useEffect(() => {
+<<<<<<< Updated upstream
     setShowConfetti(true);
     triggerMascotVoice(`Activity Complete! You scored ${percentage} percent!`);
     incrementActivities();
@@ -32,6 +44,52 @@ const GenerateActivityScore = () => {
 
   const handleNextActivity = () => {
     navigate('/activity-map');
+=======
+    setShowConfetti(percentage >= 40);
+    triggerMascotVoice(`Practice Complete! You scored ${percentage} percent!`);
+
+    if (!recordedRef.current && location.state && total > 0) {
+      recordedRef.current = true;
+      recordPracticeResult({
+        attemptKey: location.state.attemptKey,
+        activityId: location.state?.generatedActivity?.activityId || null,
+        activityTitle: `${moduleTopic} (${location.state?.type || 'AI Practice'})`,
+        subjectName: courseSubject,
+        moduleTitle: moduleTopic,
+        courseTitle,
+        score,
+        total,
+        percentage,
+        timeSpentMins: location.state.timeSpentMins || 2,
+        skipBackendSync: Boolean(analysisResult?.progressSynced)
+      });
+    }
+  }, []);
+
+  const handleBackToModule = () => {
+    navigate('/notes', {
+      state: {
+        course: courseTitle || 'Course',
+        courseId: location.state?.courseId,
+        module: moduleTopic,
+        moduleId: location.state?.moduleId,
+        subject: courseSubject,
+        focusActivities: true
+      }
+    });
+  };
+
+  const handleOpenActivityMap = () => {
+    navigate('/activity-map', {
+      state: {
+        course: courseTitle,
+        courseId: location.state?.courseId,
+        module: moduleTopic,
+        moduleId: location.state?.moduleId,
+        subject: courseSubject
+      }
+    });
+>>>>>>> Stashed changes
   };
 
   const reviewItems = reviewType === 'correct' 
@@ -43,7 +101,16 @@ const GenerateActivityScore = () => {
       {showConfetti && <div className="confetti-container"><AppIcon icon="twemoji:party-popper" /><AppIcon icon="twemoji:confetti-ball" /><AppIcon icon="twemoji:sparkles" /><AppIcon icon="twemoji:confetti-ball" /><AppIcon icon="twemoji:party-popper" /></div>}
 
       <div className="score-card glass-panel">
+<<<<<<< Updated upstream
         <h2>Activity Complete! <AppIcon icon="twemoji:trophy" /></h2>
+=======
+        <h2>AI Practice Complete! <AppIcon icon="twemoji:trophy" /></h2>
+        {(courseTitle || moduleTopic) && (
+          <p style={{ marginTop: '-0.5rem', marginBottom: '1rem', opacity: 0.9, fontWeight: 700 }}>
+            {courseTitle ? `${courseTitle} • ` : ''}{moduleTopic}
+          </p>
+        )}
+>>>>>>> Stashed changes
 
         <div className="score-stats" style={{ background: 'none', justifyContent: 'center' }}>
           <div 
@@ -59,11 +126,11 @@ const GenerateActivityScore = () => {
         <div className="performance-summary">
           <div className="summary-item correct clickable" onClick={() => setReviewType('correct')}>
             <span><AppIcon icon="twemoji:check-mark-button" /> Correct Answers</span>
-            <span>{score}</span>
+            <span>{score}/{total}</span>
           </div>
           <div className="summary-item wrong clickable" onClick={() => setReviewType('wrong')}>
             <span><AppIcon icon="twemoji:cross-mark" /> Wrong Answers</span>
-            <span>{total - score}</span>
+            <span>{Math.max(0, total - score)}</span>
           </div>
           <div className="summary-item weakness">
             <span><AppIcon icon="twemoji:light-bulb" /> Area to Review</span>
@@ -72,6 +139,7 @@ const GenerateActivityScore = () => {
         </div>
 
         <div className="feedback-box">
+<<<<<<< Updated upstream
           <p><strong>Bubbles says:</strong> "You did fantastic! Just review your habitats and you'll be perfect!"</p>
         </div>
 
@@ -79,10 +147,69 @@ const GenerateActivityScore = () => {
           <button className="btn-secondary" onClick={() => navigate('/generate-activity-activity', { state: location.state })}>Retry Activity</button>
           <button className="btn-secondary" onClick={() => navigate('/generate-activity')}>Generate Another</button>
           <button className="btn-primary" onClick={handleNextActivity}>Explore Quest Map</button>
+=======
+          <p>
+            <strong>Bubbles says:</strong>{' '}
+            {analysisResult?.performanceSummary
+              ? analysisResult.performanceSummary
+              : percentage >= 80
+                ? `Great practice on ${moduleTopic}! Now try the Activity Map to score and earn batches!`
+                : `Good effort! Practice more or open the Activity Map to earn your course batches!`}
+          </p>
+        </div>
+
+        <div className="score-actions" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+          <button
+            className="btn-secondary"
+            onClick={() => navigate('/generate-activity-activity', { state: location.state })}
+          >
+            Retry Practice
+          </button>
+          <button
+            className="btn-secondary"
+            onClick={() =>
+              navigate('/generate-activity', {
+                state: {
+                  course: courseTitle,
+                  courseId: location.state?.courseId,
+                  module: moduleTopic,
+                  moduleId: location.state?.moduleId,
+                  subject: courseSubject
+                }
+              })
+            }
+          >
+            Generate Another Type
+          </button>
+          {hasModuleContext && (
+            <button className="btn-primary" onClick={handleBackToModule}>
+              Back to Module <AppIcon icon="twemoji:open-book" />
+            </button>
+          )}
+          <button className="btn-secondary" onClick={handleOpenActivityMap}>
+            Activity Map <AppIcon icon="twemoji:world-map" />
+          </button>
+          <button
+            className="btn-secondary"
+            onClick={() =>
+              navigate('/recommendations', {
+                state: {
+                  score,
+                  total,
+                  percentage,
+                  subject: courseSubject,
+                  moduleId: location.state?.moduleId,
+                  module: moduleTopic
+                }
+              })
+            }
+          >
+            Next Picks <AppIcon icon="twemoji:direct-hit" />
+          </button>
+>>>>>>> Stashed changes
         </div>
       </div>
 
-      {/* Review Modal */}
       {reviewType && (
         <div className="modal-overlay" onClick={() => setReviewType(null)}>
           <div className="modal-content glass-panel" onClick={e => e.stopPropagation()}>

@@ -246,3 +246,64 @@
     background: rgba(0,0,0,0.2);
 }
 .correct-answer { color: #ffd166; }
+
+.unlocked-batches-box {
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.2), rgba(6, 214, 160, 0.16));
+    border: 1px solid rgba(255, 209, 102, 0.55);
+    border-radius: 16px;
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+.unlocked-batches-box h3 {
+    margin: 0 0 0.85rem;
+    font-size: 1.25rem;
+    color: var(--golden-yellow);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.unlocked-batches-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+}
+
+.unlocked-batch-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 0.65rem 1rem;
+    flex: 1 1 210px;
+}
+
+.unlocked-batch-pill .batch-pill-icon {
+    font-size: 1.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.batch-pill-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffd166;
+}
+
+.unlocked-batch-pill strong {
+    display: block;
+    font-size: 1rem;
+}
+
+.unlocked-batch-pill small {
+    display: block;
+    font-size: 0.8rem;
+    opacity: 0.85;
+}

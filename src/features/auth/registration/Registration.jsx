@@ -32,7 +32,55 @@ const Registration = () => {
       password: password
     });
 
+<<<<<<< Updated upstream
     navigate('/verify-email');
+=======
+    setLoading(true);
+    try {
+      const parts = name.trim().split(/\s+/);
+      const firstName = parts[0] || 'Student';
+      const lastName = parts.slice(1).join(' ') || 'Explorer';
+      const chosenUsername = username.trim() || email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '');
+
+      const regResult = await registerStudent({
+        firstName,
+        lastName,
+        username: chosenUsername,
+        email: email.trim(),
+        password,
+        contactNumber: '0771234567'
+      });
+
+      // Auto login with the newly created account if token wasn't returned directly
+      let loginResult = null;
+      if (!regResult.token) {
+        try {
+          loginResult = await loginStudent({
+            usernameOrEmail: email.trim(),
+            password
+          });
+        } catch (_) {}
+      }
+
+      const syncedUser = loginResult?.user || regResult?.user || {};
+
+      // Save registration details to UserContext
+      updateUser({
+        ...syncedUser,
+        fullName: name.trim() || syncedUser.fullName,
+        email: email.trim() || syncedUser.email,
+        role: 'STUDENT'
+      });
+
+      // Proceed to Birthday & City profile setup step
+      navigate('/profile-setup');
+    } catch (err) {
+      console.error('Registration failed:', err);
+      setError(err.message || 'Failed to register account. Please check your details.');
+    } finally {
+      setLoading(false);
+    }
+>>>>>>> Stashed changes
   };
 
   return (

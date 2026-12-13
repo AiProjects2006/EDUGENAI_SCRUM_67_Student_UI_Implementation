@@ -9,10 +9,32 @@ const StructuredEssayActivity = ({ data, onAnswerSubmit }) => {
     if (!inputValue.trim()) return;
     
     setShowResult(true);
+<<<<<<< Updated upstream
     
     // For structured essay, we just accept the answer as participation/grading will be manual/AI based
     const isCorrect = true; 
     
+=======
+
+    const words = inputValue.trim().split(/\s+/).filter(Boolean);
+    const minRequiredWords = Number(data.minWordCount) > 0 ? Math.min(Number(data.minWordCount), 10) : 3;
+    const lowerText = inputValue.toLowerCase();
+    const matchedKeywords = keywords.filter((kw) =>
+      lowerText.includes(String(kw).toLowerCase())
+    );
+
+    const isCorrect =
+      words.length >= minRequiredWords || (keywords.length > 0 && matchedKeywords.length >= 1);
+
+    let feedback = isCorrect
+      ? data.correctFeedback || 'Great thoughtful response!'
+      : `Please write at least ${minRequiredWords} words explaining your answer.`;
+
+    if (isCorrect && data.expectedAnswer) {
+      feedback = `${feedback} Model idea: ${data.expectedAnswer}`;
+    }
+
+>>>>>>> Stashed changes
     if (onAnswerSubmit) {
       onAnswerSubmit(isCorrect, isCorrect ? data.correctFeedback : data.incorrectFeedback, inputValue.trim());
     }

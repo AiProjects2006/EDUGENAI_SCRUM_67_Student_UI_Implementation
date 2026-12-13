@@ -73,7 +73,24 @@
 
 .module-card h3 {
   font-size: 1.2rem;
+<<<<<<< Updated upstream
   margin-bottom: 1rem;
+=======
+  margin-bottom: 0.65rem;
+}
+
+.module-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.module-activities-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+>>>>>>> Stashed changes
 }
 
 .path-connector {
@@ -88,4 +105,103 @@
   opacity: 0.5;
   cursor: not-allowed;
   background: rgba(255,255,255,0.2);
+}
+
+.course-map-launcher {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 680px;
+  margin: 1.5rem auto 0;
+  padding: 1.15rem 1.3rem;
+  border: 1px solid rgba(72, 202, 228, 0.35);
+  background: linear-gradient(110deg, rgba(0, 119, 182, 0.38), rgba(6, 214, 160, 0.16));
+}
+
+.course-map-launcher.is-complete {
+  border-color: rgba(255, 209, 102, 0.55);
+  background: linear-gradient(110deg, rgba(255, 209, 102, 0.2), rgba(6, 214, 160, 0.18));
+}
+
+.course-map-launcher-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  color: var(--golden-yellow);
+  font-size: 1.6rem;
+  background: rgba(255, 209, 102, 0.16);
+  border: 1px solid rgba(255, 209, 102, 0.38);
+  border-radius: 50%;
+}
+
+.course-map-launcher-content {
+  min-width: 0;
+}
+
+.course-map-launcher-kicker {
+  color: var(--aqua);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.course-map-launcher h3 {
+  margin: 0.15rem 0 0.25rem;
+  color: #fff;
+  font-size: 1.12rem;
+}
+
+.course-map-launcher p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.course-map-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.course-map-progress-track {
+  height: 0.35rem;
+  flex: 1;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 99px;
+}
+
+.course-map-progress-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--aqua), var(--golden-yellow));
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.course-map-launcher-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 620px) {
+  .course-map-launcher {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .course-map-launcher-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 }

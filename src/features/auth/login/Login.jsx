@@ -13,7 +13,38 @@ const Login = () => {
   const handleLogin = (e) => {
     e.preventDefault();
     if (password.length < 4) return;
+<<<<<<< Updated upstream
     navigate('/dashboard'); // Direct to dashboard on login
+=======
+    setError('');
+    setLoading(true);
+
+    try {
+      const result = await loginStudent({
+        usernameOrEmail: email,
+        password: password
+      });
+
+      if (result.user) {
+        updateUser({
+          ...result.user,
+          fullName:
+            result.user.fullName ||
+            [result.user.firstName, result.user.lastName].filter(Boolean).join(' ').trim() ||
+            result.user.username,
+          email: result.user.email || email,
+          role: 'STUDENT'
+        });
+      }
+
+      navigate('/dashboard');
+    } catch (err) {
+      console.error('Login error:', err);
+      setError(err.message || 'Unable to log in. Please check your email and password.');
+    } finally {
+      setLoading(false);
+    }
+>>>>>>> Stashed changes
   };
 
   return (

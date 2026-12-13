@@ -23,6 +23,7 @@ const DEFAULT_GEOMETRY_SLIDES = [
     audio: 'A square has four equal sides and four equal angles. A chessboard is made of 64 smaller squares!'
   },
   {
+<<<<<<< Updated upstream
     icon: 'twemoji:hollow-red-circle',
     title: 'What is a Circle?',
     content: 'A circle is a shape consisting of all points in a plane that are at a given distance from a given point, the center.',
@@ -31,6 +32,28 @@ const DEFAULT_GEOMETRY_SLIDES = [
   }
 ];
 
+=======
+    icon: 'twemoji:star',
+    title: `Summary & Activity Challenge`,
+    content: `You have completed the overview of ${moduleTitle}! Review the points above, then test your knowledge with interactive AI activities across different question types.`,
+    fact: 'Bubbles says: Complete all 11 question types to earn special badges and ocean gems!',
+    audio: `Summary and Activity Challenge. You are now ready to test your knowledge with interactive AI activities!`
+  }
+];
+
+const QUICK_QUESTION_TYPES = [
+  { label: 'Multiple Choice Questions (MCQ)', enum: 'MCQ' },
+  { label: 'True/False', enum: 'TRUE_FALSE' },
+  { label: 'Fill in the Blanks', enum: 'FILL_BLANK' },
+  { label: 'Match the Following', enum: 'MATCHING' },
+  { label: 'Sorting', enum: 'SORTING' },
+  { label: 'Drag and Drop', enum: 'DRAG_DROP' },
+  { label: 'Hotspot Activity', enum: 'HOTSPOT' },
+  { label: 'Application-Based Questions', enum: 'APPLICATION_BASED' },
+  { label: 'Problem Solving Exercise', enum: 'PROBLEM_SOLVING' }
+];
+
+>>>>>>> Stashed changes
 const Notes = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -52,6 +75,61 @@ const Notes = () => {
 
   const noteId = moduleId ? `note-${moduleId}` : 101;
 
+<<<<<<< Updated upstream
+=======
+  // Load ALL generated & published activities of different question types for this Course & Module
+  useEffect(() => {
+    let active = true;
+
+    const loadModuleActivities = async () => {
+      try {
+        const list = await aiService.fetchModuleActivities({
+          moduleId,
+          moduleTitle,
+          courseId,
+          courseTitle
+        });
+        if (active) {
+          setModuleActivities(Array.isArray(list) ? list : []);
+        }
+      } catch (_) {
+        if (active) setModuleActivities([]);
+      } finally {
+        if (active) setLoadingActivities(false);
+      }
+    };
+
+    loadModuleActivities();
+    window.addEventListener('focus', loadModuleActivities);
+    window.addEventListener('storage', loadModuleActivities);
+
+    let channel = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        channel = new BroadcastChannel('edugenai_channel');
+        channel.onmessage = (event) => {
+          if (!event.data || event.data.type === 'STUDENT_PRACTICE_UPDATED' || event.data.type === 'MODULES_UPDATED') {
+            loadModuleActivities();
+          }
+        };
+      }
+    } catch (_) {}
+
+    return () => {
+      active = false;
+      window.removeEventListener('focus', loadModuleActivities);
+      window.removeEventListener('storage', loadModuleActivities);
+      if (channel) channel.close();
+    };
+  }, [moduleId, moduleTitle, courseId, courseTitle]);
+
+  useEffect(() => {
+    if (focusActivities && !loadingActivities && activitiesSectionRef.current) {
+      activitiesSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [focusActivities, loadingActivities]);
+
+>>>>>>> Stashed changes
   useEffect(() => {
     let active = true;
 
@@ -173,6 +251,91 @@ const Notes = () => {
     }
   };
 
+<<<<<<< Updated upstream
+=======
+  const handlePlayActivity = (act) => {
+    incrementModules();
+    const meta = getQuestionTypeMeta(act.activityType);
+    navigate('/generate-activity-activity', {
+      state: {
+        type: act.typeLabel || meta.label,
+        diff: act.difficulty || 'MEDIUM',
+        count: act.questions?.length || 5,
+        module: moduleTitle,
+        course: courseTitle,
+        subject: courseSubject,
+        moduleId,
+        courseId,
+        generatedActivity: act,
+        generatedQuestions: act.questions
+      }
+    });
+  };
+
+  const handleOpenGenerator = (preselectType = '') => {
+    incrementModules();
+    navigate('/generate-activity', {
+      state: {
+        module: moduleTitle,
+        course: courseTitle,
+        subject: courseSubject,
+        moduleId,
+        courseId,
+        preselectType
+      }
+    });
+  };
+
+  const handleDeleteActivity = (act) => {
+    if (!act) return;
+    const removed = aiService.deleteGeneratedModuleActivity(act, {
+      moduleId,
+      moduleTitle,
+      courseId,
+      courseTitle
+    });
+    if (removed) {
+      setModuleActivities((prev) => {
+        const next = prev.filter((item) => item !== act);
+        const hasRemainingInFilter =
+          selectedTypeFilter === 'ALL' ||
+          next.some((item) => normalizeActivityEnum(item.activityType) === selectedTypeFilter);
+        if (!hasRemainingInFilter) {
+          setSelectedTypeFilter('ALL');
+        }
+        return next;
+      });
+    }
+  };
+
+  const handleClearAiActivities = () => {
+    const removedCount = aiService.clearModuleGeneratedActivities({
+      moduleId,
+      moduleTitle,
+      courseId,
+      courseTitle
+    });
+    if (removedCount > 0) {
+      setModuleActivities([]);
+      setSelectedTypeFilter('ALL');
+    }
+  };
+
+  const studentAiCount = moduleActivities.length;
+
+  // Distinct question types generated in this Course & Module
+  const distinctTypes = Array.from(
+    new Set(moduleActivities.map((a) => normalizeActivityEnum(a.activityType)))
+  );
+
+  const filteredActivities =
+    selectedTypeFilter === 'ALL'
+      ? moduleActivities
+      : moduleActivities.filter(
+          (a) => normalizeActivityEnum(a.activityType) === selectedTypeFilter
+        );
+
+>>>>>>> Stashed changes
   const activeSlide = slides[currentSlide] || slides[0] || {};
 
   return (
@@ -304,6 +467,7 @@ const Notes = () => {
         )}
       </div>
 
+<<<<<<< Updated upstream
       <div className="notes-footer" style={{ display: 'flex', gap: '20px', justifyContent: 'center', flexWrap: 'wrap' }}>
         <button
           className="btn-primary huge-btn"
@@ -314,6 +478,173 @@ const Notes = () => {
         >
           Generate AI Activity <AppIcon icon="twemoji:sparkles" />
         </button>
+=======
+      {/* Generated Question Types Section inside this Course & Module */}
+      <section
+        id="module-activities-section"
+        ref={activitiesSectionRef}
+        className="module-activities-section glass-panel"
+      >
+        <div className="module-activities-header">
+          <div className="module-activities-title-row">
+            <span className="module-activities-eyebrow">
+              {courseTitle} • {moduleTitle}
+            </span>
+            <h3>
+              <AppIcon icon="twemoji:sparkles" /> Generated Question Types & Module Activities
+            </h3>
+          </div>
+
+          <div className="module-activities-toolbar">
+            {studentAiCount > 0 ? (
+              <button
+                type="button"
+                className="btn-clear-ai"
+                onClick={handleClearAiActivities}
+                title="Remove all your AI-generated practice cards for this module"
+              >
+                <AppIcon icon="twemoji:wastebasket" /> Clear AI Practice ({studentAiCount})
+              </button>
+            ) : (
+              <span></span>
+            )}
+            <button
+              type="button"
+              className="btn-primary notes-generate-btn"
+              onClick={() => handleOpenGenerator('')}
+            >
+              <AppIcon icon="twemoji:rocket" /> Generate New Question Type
+            </button>
+          </div>
+        </div>
+
+        {loadingActivities ? (
+          <div className="module-activities-empty">
+            <p>Loading generated activities for {moduleTitle}...</p>
+          </div>
+        ) : moduleActivities.length > 0 ? (
+          <>
+            {/* Filter Pills by Generated Question Type */}
+            <div className="qtype-filter-bar">
+              <button
+                type="button"
+                className={`qtype-filter-pill ${selectedTypeFilter === 'ALL' ? 'active' : ''}`}
+                onClick={() => setSelectedTypeFilter('ALL')}
+              >
+                All Question Types ({moduleActivities.length})
+              </button>
+              {distinctTypes.map((tEnum) => {
+                const meta = getQuestionTypeMeta(tEnum);
+                const countForType = moduleActivities.filter(
+                  (a) => normalizeActivityEnum(a.activityType) === tEnum
+                ).length;
+                return (
+                  <button
+                    key={tEnum}
+                    type="button"
+                    className={`qtype-filter-pill ${selectedTypeFilter === tEnum ? 'active' : ''}`}
+                    style={
+                      selectedTypeFilter === tEnum
+                        ? { borderColor: meta.color, background: `${meta.color}44` }
+                        : undefined
+                    }
+                    onClick={() => setSelectedTypeFilter(tEnum)}
+                  >
+                    <AppIcon icon={meta.icon} /> {meta.shortLabel} ({countForType})
+                  </button>
+                );
+              })}
+            </div> 
+
+            {/* Cards for Each Generated Activity in This Module */}
+            <div className="module-activities-grid">
+              {filteredActivities.map((act, idx) => {
+                const meta = getQuestionTypeMeta(act.activityType);
+                const qCount = act.questions?.length || 0;
+                const sampleQ = act.questions?.[0]?.question || '';
+
+                return (
+                  <div
+                    key={`${act.id || act.activityType}-${idx}`}
+                    className="module-activity-card glass-panel"
+                  >
+                    <div className="module-activity-card-top">
+                      <span
+                        className="module-activity-type-badge"
+                        style={{ borderColor: meta.color, background: `${meta.color}2e` }}
+                      >
+                        <AppIcon icon={meta.icon} /> {meta.label}
+                      </span>
+                      <span className={`module-diff-badge diff-${String(act.difficulty || 'MEDIUM').toLowerCase()}`}>
+                        {act.difficulty || 'MEDIUM'}
+                      </span>
+                    </div>
+
+                    <h4 className="module-activity-title">
+                      {act.title || `${moduleTitle} — ${meta.shortLabel}`}
+                    </h4>
+
+                    {sampleQ && (
+                      <p className="module-activity-preview">
+                        "{sampleQ.length > 95 ? `${sampleQ.slice(0, 95)}...` : sampleQ}"
+                      </p>
+                    )}
+
+                    <div className="notes-activity-footer">
+                      <span className="module-qcount-label">
+                        <AppIcon icon="twemoji:memo" /> {qCount} {qCount === 1 ? 'Question' : 'Questions'}
+                      </span>
+                      <div className="notes-activity-actions">
+                        <button
+                          type="button"
+                          className="module-delete-btn"
+                          onClick={() => handleDeleteActivity(act)}
+                          title="Delete generated activity"
+                          aria-label={`Delete ${act.title || meta.label}`}
+                        >
+                          <AppIcon icon="twemoji:wastebasket" /> Delete
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-primary notes-play-btn"
+                          onClick={() => handlePlayActivity(act)}
+                        >
+                          Play <AppIcon icon="twemoji:play-button" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <div className="module-activities-empty">
+            <p>
+              No activities generated yet for <strong>{moduleTitle}</strong>. Choose a question type below to generate Multi-Agent AI questions directly inside this Course & Module!
+            </p>
+            <div className="quick-qtype-launchers">
+              {QUICK_QUESTION_TYPES.map((qt) => {
+                const meta = getQuestionTypeMeta(qt.enum);
+                return (
+                  <button
+                    key={qt.enum}
+                    type="button"
+                    className="quick-qtype-btn"
+                    style={{ borderColor: meta.color }}
+                    onClick={() => handleOpenGenerator(qt.label)}
+                  >
+                    <AppIcon icon={meta.icon} /> {meta.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <div className="notes-footer" style={{ display: 'flex', justifyContent: 'center' }}>
+>>>>>>> Stashed changes
         <button
           className="btn-secondary huge-btn"
           onClick={() => navigate('/activity-map')}

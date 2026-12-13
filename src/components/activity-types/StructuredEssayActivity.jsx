@@ -9,12 +9,6 @@ const StructuredEssayActivity = ({ data, onAnswerSubmit }) => {
     if (!inputValue.trim()) return;
     
     setShowResult(true);
-<<<<<<< Updated upstream
-    
-    // For structured essay, we just accept the answer as participation/grading will be manual/AI based
-    const isCorrect = true; 
-    
-=======
 
     const words = inputValue.trim().split(/\s+/).filter(Boolean);
     const minRequiredWords = Number(data.minWordCount) > 0 ? Math.min(Number(data.minWordCount), 10) : 3;
@@ -34,7 +28,6 @@ const StructuredEssayActivity = ({ data, onAnswerSubmit }) => {
       feedback = `${feedback} Model idea: ${data.expectedAnswer}`;
     }
 
->>>>>>> Stashed changes
     if (onAnswerSubmit) {
       onAnswerSubmit(isCorrect, isCorrect ? data.correctFeedback : data.incorrectFeedback, inputValue.trim());
     }

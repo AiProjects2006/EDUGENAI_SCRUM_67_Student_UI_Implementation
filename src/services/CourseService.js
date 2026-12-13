@@ -3,8 +3,6 @@ const COURSE_SERVICE_URL = import.meta.env.VITE_COURSE_SERVICE_URL || 'http://lo
 const BACKOFFICE_URL = import.meta.env.VITE_BACKOFFICE_URL || 'http://localhost:8086';
 const RESOURCE_SERVICE_URL = import.meta.env.VITE_RESOURCE_SERVICE_URL || 'http://localhost:8085';
 
-<<<<<<< Updated upstream
-=======
 const isJwtToken = (tok) => {
   if (typeof tok !== 'string') return false;
   const parts = tok.split('.');
@@ -27,7 +25,6 @@ const isJwtToken = (tok) => {
   }
 };
 
->>>>>>> Stashed changes
 const request = async (path, options = {}) => {
   const method = (options.method || "GET").toUpperCase();
 
@@ -92,8 +89,6 @@ const MODULE_ICONS = [
   'twemoji:ledger'
 ];
 
-<<<<<<< Updated upstream
-=======
 // Purge obsolete junk test & hardcoded mock courses
 const JUNK_TEST_TITLES = [
   'test new course',
@@ -200,7 +195,6 @@ const mergeCourseRecord = (existing, incoming) => {
   };
 };
 
->>>>>>> Stashed changes
 /**
  * Deduplicate courses by normalized title and ID while merging creator & description metadata across sources.
  */

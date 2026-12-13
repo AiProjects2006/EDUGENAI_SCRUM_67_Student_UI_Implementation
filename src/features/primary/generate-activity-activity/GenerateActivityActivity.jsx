@@ -7,21 +7,13 @@ import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
 import ActivityRenderer from '../../../components/activity-types/ActivityRenderer';
 import { generatorMockActivities } from '../../../data/generatorMockActivities';
 import '../activity-player/ActivityPlayer.css';
-<<<<<<< Updated upstream
-=======
 import aiService, { getQuestionTypeMeta, normalizeActivityEnum, RENDERER_TYPE_MAP } from '../../../services/AIService';
 import { analyzeActivityAnswers } from '../../../services/AnswerAnalysisService';
->>>>>>> Stashed changes
 
 const GenerateActivityActivity = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { triggerMascotVoice, triggerMascotAnimation } = useOceanAudio();
-<<<<<<< Updated upstream
-    
-    // Dynamic state from the generator
-    const { type, diff, count } = location.state || {};
-=======
     const { user } = useUser();
     const startTimeRef = useRef(Date.now());
 
@@ -37,7 +29,6 @@ const GenerateActivityActivity = () => {
         courseId = null,
         persistFallbackToModule = false
     } = location.state || {};
->>>>>>> Stashed changes
     const requestedCount = count || 5;
 
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -77,35 +68,6 @@ const GenerateActivityActivity = () => {
 
     // Mocking the AI Generation based on user selection
     useEffect(() => {
-<<<<<<< Updated upstream
-        // Map the long generator string to our mock activityType enum
-        let mapType = 'MCQ';
-        if (type === 'Multiple Choice Questions (MCQ)') mapType = 'MCQ';
-        if (type === 'Quiz') mapType = 'QUIZ';
-        if (type === 'True/False') mapType = 'TRUE_FALSE';
-        if (type === 'Short Answer') mapType = 'SHORT_ANSWER';
-        if (type === 'Structured Essay') mapType = 'STRUCTURED_ESSAY';
-        if (type === 'Problem Solving Exercise') mapType = 'PROBLEM_SOLVING';
-        if (type === 'Application-Based Questions') mapType = 'APPLICATION';
-        if (type === 'Timed Quiz') mapType = 'TIMED_QUIZ';
-        if (type === 'Challenge Quiz') mapType = 'CHALLENGE_QUIZ';
-        if (type === 'Sorting') mapType = 'SORTING';
-        if (type === 'Match the Following') mapType = 'MATCH_FOLLOWING';
-        if (type === 'Fill in the Blanks') mapType = 'FILL_BLANKS';
-        if (type === 'Hotspot Activity') mapType = 'HOTSPOT';
-        if (type === 'Drag and Drop') mapType = 'DRAG_DROP';
-        if (type === 'Poll') mapType = 'POLL';
-        
-        // Find matching activities in our generator mock database
-        let generatedActivities = generatorMockActivities.filter(a => a.activityType === mapType);
-        
-        // If we don't have enough mock data for the requested count, just loop what we have 
-        // to simulate a full quiz (or show less if we have none)
-        if (generatedActivities.length > 0) {
-            let fullQuiz = [];
-            for (let i = 0; i < requestedCount; i++) {
-                fullQuiz.push(generatedActivities[i % generatedActivities.length]);
-=======
         setCurrentQuestionIndex(0);
         setScore(0);
         setAnswerHistory([]);
@@ -359,17 +321,9 @@ const GenerateActivityActivity = () => {
                     incorrectFeedback: `The correct answer is "${coreAnswer}".`,
                     points: 2
                 });
->>>>>>> Stashed changes
             }
-            setActivities(fullQuiz);
-        } else {
-            // Fallback: Just show an unsupported block if we haven't mocked this type yet
-            setActivities([{
-                id: 999,
-                activityType: mapType, // Will trigger the "Under Construction" UI in renderer
-                question: `Generated ${type} Question`
-            }]);
         }
+        setActivities(dynamicQuestions);
     }, [type, requestedCount]);
 
     useEffect(() => {
@@ -419,12 +373,7 @@ const GenerateActivityActivity = () => {
             } else {
                 const localFinalScore = isCorrect ? score + 1 : score;
                 const finalHistory = [...answerHistory, historyItem];
-<<<<<<< Updated upstream
-                navigate('/generate-activity-score', { state: { score: finalScore, total: totalQuestions, answerHistory: finalHistory } });
-=======
                 const elapsedMins = Math.max(1, Math.round((Date.now() - startTimeRef.current) / 60000));
-                const earnedPracticeStars = localFinalScore > 0 ? localFinalScore * 5 : 0;
-
                 const analysisResult = await analyzeActivityAnswers({
                     user,
                     activityId: location.state?.generatedActivity?.activityId || null,
@@ -432,7 +381,7 @@ const GenerateActivityActivity = () => {
                     source: 'AI_PRACTICE',
                     subjectName: courseSubject,
                     timeSpentMins: elapsedMins,
-                    starsEarned: earnedPracticeStars,
+                    starsEarned: 0,
                     syncProgress: true,
                     questions: activities,
                     answerHistory: finalHistory
@@ -477,7 +426,6 @@ const GenerateActivityActivity = () => {
                         generatedActivity: location.state?.generatedActivity
                     }
                 });
->>>>>>> Stashed changes
             }
         }, 3000);
     };

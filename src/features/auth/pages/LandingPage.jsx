@@ -5,14 +5,32 @@ import OceanBackground from '../../../components/layout/OceanBackground/OceanBac
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
 import './LandingPage.css';
 
+const ADMIN_PORTAL_URL =
+  import.meta.env.VITE_ADMIN_UI_URL ||
+  import.meta.env.VITE_ADMIN_PORTAL_URL ||
+  'http://localhost:5174';
+const CREATOR_PORTAL_URL =
+  import.meta.env.VITE_CREATOR_UI_URL ||
+  import.meta.env.VITE_CREATOR_PORTAL_URL ||
+  'http://localhost:5175';
+
 const LandingPage = () => {
-  const [activeFaq, setActiveFaq] = useState(null);
+  const [roleModalOpen, setRoleModalOpen] = useState(false);
   const navigate = useNavigate();
   const { isVoiceEnabled, isBgmPlaying, triggerMascotVoice, toggleVoiceSystem, toggleBgmSystem } = useOceanAudio();
 
   React.useEffect(() => {
     triggerMascotVoice("Hi! I'm Bubbles! Welcome to our magical ocean adventure!");
   }, [triggerMascotVoice]);
+
+  React.useEffect(() => {
+    if (!roleModalOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setRoleModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [roleModalOpen]);
 
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
@@ -82,11 +100,20 @@ const LandingPage = () => {
                 <div className="hero-left">
                   <div className="badge-premium"><i className="fa-solid fa-crown"></i> Play to Learn!</div>
                   <h1 className="landing-title">AI-Powered School<br/><span className="highlight-text">Student Learning Aid</span></h1>
-                  <p className="landing-desc">Ditch the boring dashboards! Dive into a magical underwater adventure game where solving quizzes unlocks coral treasures, builds your ocean empire, and helps you master school like a gaming legend.</p>
+                  <p className="landing-desc">Ditch the boring dashboards! Dive into a magical underwater adventure game where solving quizzes unlocks ocean stage batches, builds your learning path, and helps you master school like a gaming legend.</p>
                   
                   <div className="hero-btn-group">
                     <button className="btn btn-primary btn-large btn-bounce" onClick={() => navigate('/registration')}>Get Started <i className="fa-solid fa-arrow-right"></i></button>
                     <button className="btn btn-secondary btn-large" onClick={() => navigate('/login')}>Login</button>
+                    <button
+                      type="button"
+                      className="btn btn-role-trigger btn-large"
+                      onClick={() => setRoleModalOpen(true)}
+                      aria-haspopup="dialog"
+                      aria-expanded={roleModalOpen}
+                    >
+                      Choose Role <i className="fa-solid fa-users"></i>
+                    </button>
                   </div>
                   <div className="landing-sub-links">
                     <button className="text-btn" onClick={() => scrollToSection('about-platform')}>About Adventure</button> • 
@@ -151,10 +178,10 @@ const LandingPage = () => {
                   <h3>Smart Suggest</h3>
                   <p>Recommends topics automatically based on your mistakes.</p>
                 </div>
-                <div className="feature-item-card" onClick={() => triggerMascotVoice("Gamified Quizzes. Earn XP, Coins, Stars, and unlock level maps as you learn.")} style={{cursor: 'pointer'}}>
+                <div className="feature-item-card" onClick={() => triggerMascotVoice("Gamified Activity Maps. Complete 5-stage ocean maps and unlock explorer batches as you learn.")} style={{cursor: 'pointer'}}>
                   <div className="feat-icon" ><i className="fa-solid fa-gamepad"></i></div>
-                  <h3>Gamified Quizzes</h3>
-                  <p>Earn XP, Coins, Stars, and unlock level maps as you learn.</p>
+                  <h3>Gamified Activity Maps</h3>
+                  <p>Clear 5-stage ocean maps and unlock explorer batches as you learn.</p>
                 </div>
                 <div className="feature-item-card" onClick={() => triggerMascotVoice("Voice-Guided. Bubbles reads notes, checks inputs, and talks you through answers.")} style={{cursor: 'pointer'}}>
                   <div className="feat-icon" ><i className="fa-solid fa-microphone-lines"></i></div>
@@ -193,14 +220,14 @@ const LandingPage = () => {
               <div id="engineered-ages" className="highlight-split-section">
                 <h2 className="section-title text-center">Engineered for All Ages</h2>
                 <div className="split-cards-container" style={{ display: 'flex', justifyContent: 'center', marginTop: '2rem' }}>
-                  <div className="feature-item-card primary-split split-card" onClick={() => triggerMascotVoice("For Primary Students . Fun learning games , Voice support ,  Rewards & Badges , Animated lessons ")} style={{cursor: 'pointer', maxWidth: '500px', width: '100%'}}>
+                  <div className="feature-item-card primary-split split-card" onClick={() => triggerMascotVoice("For Primary Students . Fun learning games , Voice support , Activity Map Batches , Animated lessons ")} style={{cursor: 'pointer', maxWidth: '500px', width: '100%'}}>
                     <div className="split-badge">Grades 3 - 5</div>
 
                     <h2>For Primary Students</h2>
                     <ul className="split-list" style={{ listStyle: 'none', padding: 0, textAlign: 'left', margin: '1rem 0' }}>
                       <li style={{ marginBottom: '10px' }}><i className="fa-solid fa-circle-check"></i> <strong><AppIcon icon="twemoji:video-game" /> Fun learning games</strong> </li>
                       <li style={{ marginBottom: '10px' }}><i className="fa-solid fa-circle-check"></i> <strong><AppIcon icon="twemoji:speaker-high-volume" /> Voice support</strong> </li>
-                      <li style={{ marginBottom: '10px' }}><i className="fa-solid fa-circle-check"></i> <strong><AppIcon icon="twemoji:wrapped-gift" /> Rewards & Badges</strong> </li>
+                      <li style={{ marginBottom: '10px' }}><i className="fa-solid fa-circle-check"></i> <strong><AppIcon icon="twemoji:trophy" /> Activity Map Batches</strong> </li>
                       <li style={{ marginBottom: '10px' }}><i className="fa-solid fa-circle-check"></i> <strong><AppIcon icon="twemoji:tropical-fish" /> Animated lessons</strong> </li>
                     </ul>
                   </div>
@@ -243,26 +270,6 @@ const LandingPage = () => {
                 </div>
               </div>
 
-
-
-              {/*<div id="landing-faqs" className="landing-faqs-section">*/}
-              {/*  <h2 className="section-title text-center">❓ Frequently Asked Quests</h2>*/}
-              {/*  <div className="faq-accordion">*/}
-              {/*    <div className={`faq-item ${activeFaq === 0 ? 'active' : ''}`} onClick={() => setActiveFaq(activeFaq === 0 ? null : 0)}>*/}
-              {/*      <div className="faq-question">How does Bubbles help with learning? <i className="fa-solid fa-chevron-down"></i></div>*/}
-              {/*      <div className="faq-answer"><p>Bubbles floats by your side and uses advanced text-to-speech to read out reading paragraphs, suggests hints when you are stuck, and changes facial expressions dynamically as you solve quiz items.</p></div>*/}
-              {/*    </div>*/}
-              {/*    <div className={`faq-item ${activeFaq === 1 ? 'active' : ''}`} onClick={() => setActiveFaq(activeFaq === 1 ? null : 1)}>*/}
-              {/*      <div className="faq-question">What subjects are supported? <i className="fa-solid fa-chevron-down"></i></div>*/}
-              {/*      <div className="faq-answer"><p>We currently provide sri Lanka Local syllabus English medium for Mathematics, ICT , and Science corresponding to grades 3 through 11.</p></div>*/}
-              {/*    </div>*/}
-              {/*    <div className={`faq-item ${activeFaq === 2 ? 'active' : ''}`} onClick={() => setActiveFaq(activeFaq === 2 ? null : 2)}>*/}
-              {/*      <div className="faq-question">Is there parent monitoring? <i className="fa-solid fa-chevron-down"></i></div>*/}
-              {/*      <div className="faq-answer"><p>Yes! Parents can review activity completion reports, identify areas where their child needs improvement.</p></div>*/}
-              {/*    </div>*/}
-              {/*  </div>*/}
-              {/*</div>*/}
-
               <footer className="landing-footer">
                 <div className="footer-links">
                   <a href="#">Terms of Adventure</a>
@@ -276,6 +283,87 @@ const LandingPage = () => {
           </section>
         </main>
       </div>
+
+      {roleModalOpen && (
+        <div
+          className="role-modal-backdrop"
+          onClick={() => setRoleModalOpen(false)}
+          role="presentation"
+        >
+          <div
+            className="role-modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="role-modal-heading"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="role-modal-close"
+              aria-label="Close role selection"
+              onClick={() => setRoleModalOpen(false)}
+            >
+              ×
+            </button>
+
+            <div className="role-modal-header">
+              <span className="role-modal-eyebrow">
+                <AppIcon icon="twemoji:compass" /> CHOOSE YOUR PORTAL
+              </span>
+              <h2 id="role-modal-heading">Who is exploring today?</h2>
+              <p>Select a role card to continue to your EduGenAI workspace.</p>
+            </div>
+
+            <div className="role-popup-cards">
+              <button
+                type="button"
+                className="role-popup-card role-popup-student"
+                onClick={() => {
+                  setRoleModalOpen(false);
+                  navigate('/registration');
+                }}
+              >
+                <span className="role-popup-icon" aria-hidden="true">
+                  <i className="fa-solid fa-graduation-cap"></i>
+                </span>
+                <h3>Student</h3>
+                <p>Explore courses, practice exercises, and unlock 5-stage ocean batches.</p>
+                <span className="role-popup-cta">
+                  Start Learning <i className="fa-solid fa-arrow-right"></i>
+                </span>
+              </button>
+
+              <a
+                className="role-popup-card role-popup-creator"
+                href={`${CREATOR_PORTAL_URL}/login`}
+              >
+                <span className="role-popup-icon" aria-hidden="true">
+                  <i className="fa-solid fa-pen-ruler"></i>
+                </span>
+                <h3>Content Creator</h3>
+                <p>Design modules, lecture slides, and 5-stage Activity Map quests.</p>
+                <span className="role-popup-cta">
+                  Open Creator Studio <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                </span>
+              </a>
+
+              <a
+                className="role-popup-card role-popup-admin"
+                href={`${ADMIN_PORTAL_URL}/login`}
+              >
+                <span className="role-popup-icon" aria-hidden="true">
+                  <i className="fa-solid fa-shield-halved"></i>
+                </span>
+                <h3>Administrator</h3>
+                <p>Manage platform accounts, approvals, and system analytics.</p>
+                <span className="role-popup-cta">
+                  Open Admin Console <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

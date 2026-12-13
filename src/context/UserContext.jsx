@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
+import { getCurrentStudentUser } from '../services/AuthService';
 
 const UserContext = createContext();
 

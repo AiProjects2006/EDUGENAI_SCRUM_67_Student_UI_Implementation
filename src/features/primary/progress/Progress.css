@@ -226,3 +226,198 @@
 .scored-medal-icon {
   font-size: 1.75rem;
 }
+
+.completion-flow-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 1.15rem;
+}
+
+.flow-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(102, 242, 255, 0.28);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #e2f8ff;
+}
+
+.flow-step.is-goal {
+  background: rgba(255, 209, 102, 0.18);
+  border-color: rgba(255, 209, 102, 0.52);
+  color: #ffe8a3;
+}
+
+.flow-arrow {
+  color: var(--golden-yellow);
+  font-weight: 800;
+}
+
+.progress-empty-box {
+  text-align: center;
+  padding: 1rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.course-roadmap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.course-roadmap-card {
+  padding: 1.15rem 1.25rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(102, 242, 255, 0.24);
+}
+
+.course-roadmap-card.is-completed {
+  border-color: rgba(255, 209, 102, 0.65);
+  background: rgba(255, 209, 102, 0.1);
+}
+
+.course-roadmap-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.course-roadmap-subject {
+  display: block;
+  color: var(--aqua);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.course-roadmap-top h4 {
+  margin: 0.15rem 0 0;
+  font-size: 1.15rem;
+  color: #fff;
+}
+
+.course-roadmap-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.course-roadmap-status {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(0, 180, 216, 0.2);
+  border: 1px solid rgba(102, 242, 255, 0.35);
+  color: #bceeff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.course-roadmap-status.done {
+  background: linear-gradient(135deg, #ffd166, #f4a261);
+  border-color: transparent;
+  color: #03204c;
+}
+
+.roadmap-map-btn {
+  padding: 0.42rem 0.85rem;
+  font-size: 0.78rem;
+}
+
+.course-roadmap-bar {
+  height: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+
+.course-roadmap-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--aqua), var(--golden-yellow));
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.course-roadmap-stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.roadmap-stage-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.roadmap-stage-pill.locked {
+  opacity: 0.55;
+  filter: grayscale(80%);
+}
+
+.roadmap-stage-pill.earned {
+  background: rgba(255, 209, 102, 0.14);
+  border-color: rgba(255, 209, 102, 0.5);
+}
+
+.roadmap-stage-pill img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #ffd166;
+  flex-shrink: 0;
+}
+
+.roadmap-stage-pill small {
+  display: block;
+  font-size: 0.65rem;
+  color: #7ee8fa;
+}
+
+.roadmap-stage-pill strong {
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.scored-stage-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--golden-yellow);
+}
+
+@media (max-width: 820px) {
+  .course-roadmap-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .course-roadmap-stages {
+    grid-template-columns: 1fr;
+  }
+}

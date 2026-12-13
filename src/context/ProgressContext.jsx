@@ -18,31 +18,8 @@ const ProgressContext = createContext();
 
 export const useProgress = () => useContext(ProgressContext);
 
-<<<<<<< Updated upstream
-export const ProgressProvider = ({ children }) => {
-  const [progress, setProgress] = useState(() => {
-    const defaultState = {
-      coursesCompleted: 0,
-      modulesCompleted: 0,
-      activitiesDone: 0,
-      starsEarned: 0,
-      subjectProgress: {
-        Mathematics: { percentage: 10, color: '#ef476f' },
-        Science: { percentage: 20, color: '#06d6a0' },
-        English: { percentage: 5, color: '#ffd166' },
-        ICT: { percentage: 0, color: '#66f2ff' }
-      },
-      badges: [
-        { id: 'math', name: 'Math Whiz', icon: 'twemoji:1st-place-medal', earned: false },
-        { id: 'science', name: 'Science Pro', icon: 'twemoji:2nd-place-medal', earned: false },
-        { id: 'reader', name: 'Reader', icon: 'twemoji:3rd-place-medal', earned: false },
-        { id: 'grammar', name: 'Grammar Master', icon: 'twemoji:locked', earned: false }
-      ]
-    };
-=======
 // Only Activity-Map stage badges exist in the system
 export const BADGE_CATALOG = [...STAGE_REWARD_BADGES];
->>>>>>> Stashed changes
 
 const SUBJECT_COLOR_POOL = ['#ef476f', '#06d6a0', '#66f2ff', '#ffd166', '#a78bfa'];
 
@@ -300,7 +277,11 @@ export const ProgressProvider = ({ children }) => {
 
           const nextState = {
             ...prev,
-            coursesCompleted: Math.max(prev.coursesCompleted, Number(summary.coursesCompleted || 0)),
+            coursesCompleted: Math.max(
+              prev.coursesCompleted,
+              Number(summary.coursesCompleted || 0),
+              Object.keys(prev.completedCourses || {}).length
+            ),
             modulesCompleted: Math.max(prev.modulesCompleted, Number(summary.modulesCompleted || 0)),
             activitiesDone: Math.max(prev.activitiesDone, Number(summary.activitiesDone || 0)),
             mapActivitiesDone: Math.max(prev.mapActivitiesDone, Number(summary.mapActivitiesDone || 0)),
@@ -509,7 +490,10 @@ export const ProgressProvider = ({ children }) => {
         ...prev,
         activitiesDone: nextActivitiesDone,
         mapActivitiesDone: nextMapDone,
-        coursesCompleted: Number(prev.coursesCompleted || 0) + (courseJustCompleted ? 1 : 0),
+        coursesCompleted: Math.max(
+          Number(prev.coursesCompleted || 0) + (courseJustCompleted ? 1 : 0),
+          Object.keys(nextCompletedCourses).length
+        ),
         modulesCompleted: prev.modulesCompleted + (moduleJustCompleted ? 1 : 0),
         averageScore: nextAverage,
         subjectProgress: nextSubjectProgress,

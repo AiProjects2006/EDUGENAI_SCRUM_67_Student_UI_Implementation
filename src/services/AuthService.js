@@ -1,5 +1,3 @@
-<<<<<<< Updated upstream
-=======
 /**
  * AuthService for Student UI
  * Real Keycloak OIDC Authentication & EduGenAI User Service Integration
@@ -403,4 +401,3 @@ export default {
   getAuthHeaders,
   parseJwtPayload
 };
->>>>>>> Stashed changes

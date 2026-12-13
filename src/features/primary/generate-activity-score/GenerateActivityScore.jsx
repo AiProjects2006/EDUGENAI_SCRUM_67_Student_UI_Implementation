@@ -16,9 +16,6 @@ const GenerateActivityScore = () => {
   const score = location.state?.score ?? 0;
   const total = location.state?.total ?? 0;
   const answerHistory = location.state?.answerHistory || [];
-<<<<<<< Updated upstream
-  const percentage = Math.round((score / total) * 100);
-=======
   const analysisResult = location.state?.analysisResult || null;
   const percentage =
     location.state?.percentage !== undefined
@@ -26,25 +23,15 @@ const GenerateActivityScore = () => {
       : total > 0
         ? Math.round((score / total) * 100)
         : 0;
->>>>>>> Stashed changes
+
+  const moduleTopic = location.state?.module || location.state?.moduleTitle || 'Practice';
+  const courseTitle = location.state?.course || location.state?.courseTitle || '';
+  const courseSubject = location.state?.subject || location.state?.courseSubject || '';
+  const hasModuleContext = Boolean(location.state?.moduleId || location.state?.module || location.state?.moduleTitle);
 
   const [reviewType, setReviewType] = useState(null);
 
   useEffect(() => {
-<<<<<<< Updated upstream
-    setShowConfetti(true);
-    triggerMascotVoice(`Activity Complete! You scored ${percentage} percent!`);
-    incrementActivities();
-    addStars(score * 10);
-    updateSubjectProgress('Mathematics', 5); // Add 5% progress to Mathematics
-    if (percentage === 100) {
-      incrementCourses();
-    }
-  }, []);
-
-  const handleNextActivity = () => {
-    navigate('/activity-map');
-=======
     setShowConfetti(percentage >= 40);
     triggerMascotVoice(`Practice Complete! You scored ${percentage} percent!`);
 
@@ -89,7 +76,6 @@ const GenerateActivityScore = () => {
         subject: courseSubject
       }
     });
->>>>>>> Stashed changes
   };
 
   const reviewItems = reviewType === 'correct' 
@@ -101,16 +87,12 @@ const GenerateActivityScore = () => {
       {showConfetti && <div className="confetti-container"><AppIcon icon="twemoji:party-popper" /><AppIcon icon="twemoji:confetti-ball" /><AppIcon icon="twemoji:sparkles" /><AppIcon icon="twemoji:confetti-ball" /><AppIcon icon="twemoji:party-popper" /></div>}
 
       <div className="score-card glass-panel">
-<<<<<<< Updated upstream
-        <h2>Activity Complete! <AppIcon icon="twemoji:trophy" /></h2>
-=======
         <h2>AI Practice Complete! <AppIcon icon="twemoji:trophy" /></h2>
         {(courseTitle || moduleTopic) && (
           <p style={{ marginTop: '-0.5rem', marginBottom: '1rem', opacity: 0.9, fontWeight: 700 }}>
             {courseTitle ? `${courseTitle} • ` : ''}{moduleTopic}
           </p>
         )}
->>>>>>> Stashed changes
 
         <div className="score-stats" style={{ background: 'none', justifyContent: 'center' }}>
           <div 
@@ -139,15 +121,6 @@ const GenerateActivityScore = () => {
         </div>
 
         <div className="feedback-box">
-<<<<<<< Updated upstream
-          <p><strong>Bubbles says:</strong> "You did fantastic! Just review your habitats and you'll be perfect!"</p>
-        </div>
-
-        <div className="score-actions">
-          <button className="btn-secondary" onClick={() => navigate('/generate-activity-activity', { state: location.state })}>Retry Activity</button>
-          <button className="btn-secondary" onClick={() => navigate('/generate-activity')}>Generate Another</button>
-          <button className="btn-primary" onClick={handleNextActivity}>Explore Quest Map</button>
-=======
           <p>
             <strong>Bubbles says:</strong>{' '}
             {analysisResult?.performanceSummary
@@ -206,7 +179,6 @@ const GenerateActivityScore = () => {
           >
             Next Picks <AppIcon icon="twemoji:direct-hit" />
           </button>
->>>>>>> Stashed changes
         </div>
       </div>
 

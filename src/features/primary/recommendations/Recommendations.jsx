@@ -5,6 +5,7 @@ import { useProgress } from '../../../context/ProgressContext';
 import { useUser } from '../../../context/UserContext';
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
 import { resolveStudentUserId } from '../../../services/EnrollmentService';
+import { STAGE_REWARD_BADGES } from '../activity-map/oceanStages';
 import {
   DIFFICULTY_OPTIONS,
   LEARNING_STYLE_OPTIONS,
@@ -332,7 +333,7 @@ const Recommendations = () => {
   const [preferenceSavedNotice, setPreferenceSavedNotice] = useState(false);
   const [error, setError] = useState('');
 
-<<<<<<< Updated upstream
+
   // Dynamic recommendations based on score
   let initialCourses = [
     { id: 1, title: 'Creative Writing', description: 'Learn to write stories!', subject: 'english', icon: 'twemoji:open-book', path: '/notes' },
@@ -343,7 +344,7 @@ const Recommendations = () => {
     { id: 1, title: 'Pizza Fractions', description: 'Math • Medium Difficulty', subject: 'math', icon: 'twemoji:pizza', path: '/activity-map' },
     { id: 2, title: 'Shark Habitats', description: 'Science • Easy Difficulty', subject: 'science', icon: 'twemoji:shark', path: '/activity-map' }
   ];
-=======
+
   const requestContextRef = useRef({
     user,
     progress,
@@ -357,7 +358,7 @@ const Recommendations = () => {
     routeState: location.state,
     triggerMascotVoice
   };
->>>>>>> Stashed changes
+
 
   const loadRecommendations = useCallback(async (forceRefresh = false) => {
     const requestContext = requestContextRef.current;
@@ -558,7 +559,8 @@ const Recommendations = () => {
   }, [profile.subjectStats, progress.subjectProgress]);
 
   const averageScore = Math.round(Number(profile.averageScore ?? progress.averageScore ?? 0));
-  const starsEarned = Number(profile.starsEarned ?? progress.starsEarned ?? 0);
+  const badges = Array.isArray(progress.badges) ? progress.badges : [];
+  const earnedBatchesCount = badges.filter((b) => b.earned).length;
   const streakDays = Number(profile.currentStreakDays ?? progress.currentStreakDays ?? 1);
   const firstName =
     String(profile.studentName || user?.fullName || 'Explorer').trim().split(/\s+/)[0] ||
@@ -569,7 +571,26 @@ const Recommendations = () => {
       : asList(analysis.untouchedSubjects)
   ).slice(0, 2);
   const strongSubjects = asList(analysis.strongSubjects).slice(0, 2);
-  const badgeOpportunities = asList(analysis.badgeOpportunities).slice(0, 2);
+  const stageImageById = useMemo(
+    () => Object.fromEntries(STAGE_REWARD_BADGES.map((b) => [b.id, b.image])),
+    []
+  );
+  const stageBadgeOpportunities = asList(analysis.badgeOpportunities).filter((b) =>
+    String(b?.badgeId || '').startsWith('stage_')
+  );
+  const badgeOpportunities = (
+    stageBadgeOpportunities.length > 0
+      ? stageBadgeOpportunities
+      : badges
+          .filter((b) => !b.earned)
+          .map((b) => ({
+            badgeId: b.id,
+            badgeName: b.name,
+            icon: b.icon,
+            image: b.image,
+            progressText: b.requirement
+          }))
+  ).slice(0, 2);
   const tierInfo = TIER_META[analysis.performanceTier] || TIER_META.STARTER;
   const isLive = !bundle?.fallbackMode;
 
@@ -685,7 +706,12 @@ const Recommendations = () => {
 
         <div className="reco-metrics">
           <MetricChip icon="twemoji:direct-hit" label="Avg Score" value={`${averageScore}%`} tone="aqua" />
-          <MetricChip icon="twemoji:star" label="Stars" value={starsEarned} tone="gold" />
+          <MetricChip
+            icon="twemoji:trophy"
+            label="Batches"
+            value={`${earnedBatchesCount}/${badges.length || 5}`}
+            tone="gold"
+          />
           <MetricChip icon="twemoji:fire" label="Streak" value={`${streakDays}d`} tone="coral" />
           <MetricChip
             icon="twemoji:rocket"
@@ -942,15 +968,26 @@ const Recommendations = () => {
                 <AppIcon icon="twemoji:medal" aria-hidden="true" />
               </div>
               <div className="reco-badge-radar">
-                {badgeOpportunities.map((badge) => (
-                  <div className="reco-badge-item" key={badge.badgeId || badge.badgeName}>
-                    <span className="reco-badge-icon" aria-hidden="true">
-                      <AppIcon icon={badge.icon || 'twemoji:star'} />
-                    </span>
-                    <strong className="reco-badge-name">{badge.badgeName}</strong>
-                    <span className="reco-badge-progress">{badge.progressText}</span>
-                  </div>
-                ))}
+                {badgeOpportunities.map((badge) => {
+                  const thumb = badge.image || stageImageById[badge.badgeId];
+                  return (
+                    <div className="reco-badge-item" key={badge.badgeId || badge.badgeName}>
+                      <span className="reco-badge-icon" aria-hidden="true">
+                        {thumb ? (
+                          <img
+                            src={thumb}
+                            alt={badge.badgeName}
+                            style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'cover' }}
+                          />
+                        ) : (
+                          <AppIcon icon={badge.icon || 'twemoji:trophy'} />
+                        )}
+                      </span>
+                      <strong className="reco-badge-name">{badge.badgeName}</strong>
+                      <span className="reco-badge-progress">{badge.progressText}</span>
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}

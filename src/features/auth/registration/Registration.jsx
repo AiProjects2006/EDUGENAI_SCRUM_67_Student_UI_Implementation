@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import OceanBackground from '../../../components/layout/OceanBackground/OceanBackground';
 import { useUser } from '../../../context/UserContext';
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
+import { loginStudent, registerStudent } from '../../../services/AuthService';
 import './Registration.css';
 
 const Registration = () => {
@@ -16,8 +17,9 @@ const Registration = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -32,15 +34,12 @@ const Registration = () => {
       password: password
     });
 
-<<<<<<< Updated upstream
-    navigate('/verify-email');
-=======
     setLoading(true);
     try {
       const parts = name.trim().split(/\s+/);
       const firstName = parts[0] || 'Student';
       const lastName = parts.slice(1).join(' ') || 'Explorer';
-      const chosenUsername = username.trim() || email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '');
+      const chosenUsername = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '') || 'student';
 
       const regResult = await registerStudent({
         firstName,
@@ -80,7 +79,6 @@ const Registration = () => {
     } finally {
       setLoading(false);
     }
->>>>>>> Stashed changes
   };
 
   return (
@@ -162,7 +160,7 @@ const Registration = () => {
               </span>
             )}
           </div>
-          <button type="submit" className="btn-primary" disabled={password.length < 4 || password !== confirmPassword}>Register</button>
+          <button type="submit" className="btn-primary" disabled={loading || password.length < 4 || password !== confirmPassword}>{loading ? 'Creating account…' : 'Register'}</button>
         </form>
         <p className="login-link">
           Already exploring? <span onClick={() => navigate('/login')}>Log in here</span>

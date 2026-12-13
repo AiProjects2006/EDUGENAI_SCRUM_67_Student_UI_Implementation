@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useOceanAudio } from '../../../context/AudioContext';
 import { useProgress } from '../../../context/ProgressContext';
 import { useSaved } from '../../../context/SavedContext';
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
 import { fetchModuleSlides } from '../../../services/CourseService';
+import aiService, { getQuestionTypeMeta, normalizeActivityEnum } from '../../../services/AIService';
 import './Notes.css';
 
-const DEFAULT_GEOMETRY_SLIDES = [
+const createDefaultGeometrySlides = (moduleTitle = 'Geometry Basics') => [
   {
     icon: 'twemoji:triangular-ruler',
     title: 'What is a Triangle?',
@@ -23,20 +24,10 @@ const DEFAULT_GEOMETRY_SLIDES = [
     audio: 'A square has four equal sides and four equal angles. A chessboard is made of 64 smaller squares!'
   },
   {
-<<<<<<< Updated upstream
-    icon: 'twemoji:hollow-red-circle',
-    title: 'What is a Circle?',
-    content: 'A circle is a shape consisting of all points in a plane that are at a given distance from a given point, the center.',
-    fact: 'Bubbles are perfect spheres, which look like circles from any angle!',
-    audio: 'A circle has all points at a given distance from the center. Bubbles look like circles!'
-  }
-];
-
-=======
     icon: 'twemoji:star',
     title: `Summary & Activity Challenge`,
     content: `You have completed the overview of ${moduleTitle}! Review the points above, then test your knowledge with interactive AI activities across different question types.`,
-    fact: 'Bubbles says: Complete all 11 question types to earn special badges and ocean gems!',
+    fact: 'Bubbles says: Complete these module exercises, then clear the 5-stage Course Activity Map to earn every batch!',
     audio: `Summary and Activity Challenge. You are now ready to test your knowledge with interactive AI activities!`
   }
 ];
@@ -53,7 +44,6 @@ const QUICK_QUESTION_TYPES = [
   { label: 'Problem Solving Exercise', enum: 'PROBLEM_SOLVING' }
 ];
 
->>>>>>> Stashed changes
 const Notes = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -65,18 +55,22 @@ const Notes = () => {
     module: moduleTitle = 'Geometry Basics',
     moduleId,
     course: courseTitle = 'Mathematics',
-    courseId
+    courseId,
+    subject: courseSubject = 'General',
+    focusActivities = false
   } = location.state || {};
 
   const [slides, setSlides] = useState([]);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isReading, setIsReading] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [moduleActivities, setModuleActivities] = useState([]);
+  const [loadingActivities, setLoadingActivities] = useState(true);
+  const [selectedTypeFilter, setSelectedTypeFilter] = useState('ALL');
+  const activitiesSectionRef = useRef(null);
 
   const noteId = moduleId ? `note-${moduleId}` : 101;
 
-<<<<<<< Updated upstream
-=======
   // Load ALL generated & published activities of different question types for this Course & Module
   useEffect(() => {
     let active = true;
@@ -129,7 +123,6 @@ const Notes = () => {
     }
   }, [focusActivities, loadingActivities]);
 
->>>>>>> Stashed changes
   useEffect(() => {
     let active = true;
 
@@ -146,7 +139,7 @@ const Notes = () => {
             setSlides(loaded);
           } else if (!moduleId || (Number(moduleId) === 1 && moduleTitle.toLowerCase().includes('geometry'))) {
             // Default demo slides for geometry module
-            setSlides(DEFAULT_GEOMETRY_SLIDES);
+            setSlides(createDefaultGeometrySlides(moduleTitle));
           } else {
             // Template for newly created module with no slides yet
             // Keeps the same structure - only title updates, rest is template
@@ -163,7 +156,7 @@ const Notes = () => {
         }
       } catch (err) {
         if (active && (!slides || slides.length === 0)) {
-          setSlides(DEFAULT_GEOMETRY_SLIDES);
+          setSlides(createDefaultGeometrySlides(moduleTitle));
         }
       } finally {
         if (active) setLoading(false);
@@ -251,8 +244,6 @@ const Notes = () => {
     }
   };
 
-<<<<<<< Updated upstream
-=======
   const handlePlayActivity = (act) => {
     incrementModules();
     const meta = getQuestionTypeMeta(act.activityType);
@@ -335,7 +326,6 @@ const Notes = () => {
           (a) => normalizeActivityEnum(a.activityType) === selectedTypeFilter
         );
 
->>>>>>> Stashed changes
   const activeSlide = slides[currentSlide] || slides[0] || {};
 
   return (
@@ -467,18 +457,6 @@ const Notes = () => {
         )}
       </div>
 
-<<<<<<< Updated upstream
-      <div className="notes-footer" style={{ display: 'flex', gap: '20px', justifyContent: 'center', flexWrap: 'wrap' }}>
-        <button
-          className="btn-primary huge-btn"
-          onClick={() => {
-            incrementModules();
-            navigate('/generate-activity', { state: { module: moduleTitle, course: courseTitle } });
-          }}
-        >
-          Generate AI Activity <AppIcon icon="twemoji:sparkles" />
-        </button>
-=======
       {/* Generated Question Types Section inside this Course & Module */}
       <section
         id="module-activities-section"
@@ -644,13 +622,13 @@ const Notes = () => {
       </section>
 
       <div className="notes-footer" style={{ display: 'flex', justifyContent: 'center' }}>
->>>>>>> Stashed changes
         <button
-          className="btn-secondary huge-btn"
-          onClick={() => navigate('/activity-map')}
-          style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
+          type="button"
+          className="btn-secondary"
+          onClick={() => navigate('/modules', { state: { course: courseTitle, courseId, subject: courseSubject } })}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
         >
-          Explore Quest Map <AppIcon icon="twemoji:world-map" />
+          <AppIcon icon="twemoji:books" /> Back to Course Modules
         </button>
       </div>
     </div>

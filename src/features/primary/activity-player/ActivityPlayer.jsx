@@ -1,10 +1,5 @@
-<<<<<<< Updated upstream
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-=======
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
->>>>>>> Stashed changes
 import { useOceanAudio } from '../../../context/AudioContext';
 import { useUser } from '../../../context/UserContext';
 import speechService from '../../../services/SpeechService';
@@ -17,19 +12,13 @@ import './ActivityPlayer.css';
 
 const ActivityPlayer = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { triggerMascotVoice, triggerMascotAnimation } = useOceanAudio();
-<<<<<<< Updated upstream
-    
-    const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-    const [activities, setActivities] = useState([]);
-    const [score, setScore] = useState(0);
-=======
     const { user } = useUser();
 
     const [activityMeta, setActivityMeta] = useState(null);
     const [activities, setActivities] = useState([]);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
->>>>>>> Stashed changes
     const [showFeedback, setShowFeedback] = useState(false);
     const [feedbackData, setFeedbackData] = useState({ isCorrect: false, text: '' });
     const [answerHistory, setAnswerHistory] = useState([]);
@@ -114,19 +103,6 @@ const ActivityPlayer = () => {
         return () => clearInterval(timerId);
     }, [timeLeft, showFeedback]);
 
-<<<<<<< Updated upstream
-    // Load activities for the current level when the component mounts
-    useEffect(() => {
-        const levelId = sessionStorage.getItem('playingLevelId') || 1;
-        const levelActivities = getActivitiesForLevel(levelId);
-        
-        // If we found activities for this level, use them. 
-        // Otherwise fallback to an empty array (or we could show an error)
-        setActivities(levelActivities);
-    }, []);
-
-=======
->>>>>>> Stashed changes
     useEffect(() => {
         if (currentActivity) {
             const readableQuestion = currentActivity.question.replace(/______/g, 'blank');
@@ -151,17 +127,6 @@ const ActivityPlayer = () => {
         const historyItem = {
             question: currentActivity.question,
             icon: currentActivity.icon,
-<<<<<<< Updated upstream
-            correctAnswer: currentActivity.correctAnswer || (currentActivity.itemsToOrder ? currentActivity.itemsToOrder.join(', ') : 'Activity completed correctly'),
-            studentAnswer: studentAnswer || 'N/A',
-            isCorrect: isCorrect
-        };
-        
-        setAnswerHistory(prev => [...prev, historyItem]);
-
-        if (isCorrect) {
-            setScore(prev => prev + 1);
-=======
             correctAnswer:
                 currentActivity.correctAnswer ||
                 (currentActivity.itemsToOrder ? currentActivity.itemsToOrder.join(' -> ') : 'Activity completed'),
@@ -175,17 +140,12 @@ const ActivityPlayer = () => {
         setAnswerHistory(updatedHistory);
 
         if (isCorrect) {
->>>>>>> Stashed changes
             speechService.playCorrect();
             triggerMascotVoice(feedbackText || "Correct! Great job!", 1.6, 1.1);
             triggerMascotAnimation('happy');
         } else {
             speechService.playIncorrect();
-<<<<<<< Updated upstream
-            triggerMascotVoice(feedbackText || "Oops! Try again next time.", 1.5, 0.9);
-=======
             triggerMascotVoice(feedbackText || 'Oops! Review the answer and keep going!', 1.5, 0.9);
->>>>>>> Stashed changes
             triggerMascotAnimation('sad');
         }
 
@@ -195,14 +155,6 @@ const ActivityPlayer = () => {
             if (currentQuestionIndex < totalQuestions - 1) {
                 setCurrentQuestionIndex(currentQuestionIndex + 1);
             } else {
-<<<<<<< Updated upstream
-                // Navigate to score page and pass the final score
-                const finalScore = isCorrect ? score + 1 : score;
-                const finalHistory = [...answerHistory, historyItem];
-                navigate('/score', { state: { score: finalScore, total: totalQuestions, answerHistory: finalHistory } });
-            }
-        }, 3000); // Wait 3 seconds to hear the voice before moving on
-=======
                 const localCorrectCount = updatedHistory.filter((h) => h.isCorrect).length;
                 const earnedMarks = updatedHistory.reduce((sum, h) => sum + (h.earnedPoints || 0), 0);
                 const computedTotalMarks = updatedHistory.reduce((sum, h) => sum + (h.points || 1), 0);
@@ -270,7 +222,6 @@ const ActivityPlayer = () => {
                 });
             }
         }, 2000);
->>>>>>> Stashed changes
     };
 
     if (noActivityFound) {
@@ -300,12 +251,6 @@ const ActivityPlayer = () => {
     return (
         <div className="activity-player-page">
             <div className="player-header glass-panel">
-<<<<<<< Updated upstream
-                <div className="progress-stats">
-                    <span>Question {currentQuestionIndex + 1} / {totalQuestions}</span>
-                    <div className="player-progress-bar">
-                        <div className="player-progress-fill" style={{ width: `${((currentQuestionIndex + 1) / totalQuestions) * 100}%` }}></div>
-=======
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <button
                         className="back-btn"
@@ -326,7 +271,6 @@ const ActivityPlayer = () => {
                                 style={{ width: `${((currentQuestionIndex + 1) / totalQuestions) * 100}%` }}
                             ></div>
                         </div>
->>>>>>> Stashed changes
                     </div>
                 </div>
                 {timeLeft !== null && (

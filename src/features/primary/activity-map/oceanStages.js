@@ -240,9 +240,7 @@ export const buildOceanStageMap = ({
       rawActivity: act,
       isBuiltInStage: false,
       isCompleted: isPassed,
-      bestScore: rec?.percentage ?? null,
-      stars: rec?.stars || 0,
-      tierBadge: rec?.tierBadge || null
+      bestScore: rec?.percentage ?? null
     });
   });
 
@@ -280,9 +278,7 @@ export const buildOceanStageMap = ({
       rawActivity: null,
       isBuiltInStage: true,
       isCompleted,
-      bestScore: rec?.percentage ?? null,
-      stars: rec?.stars || 0,
-      tierBadge: rec?.tierBadge || null
+      bestScore: rec?.percentage ?? null
     };
   };
 
@@ -302,9 +298,6 @@ export const buildOceanStageMap = ({
       const bestStageScore = hasAssigned
         ? assigned.reduce((max, item) => Math.max(max, item.bestScore ?? -1), -1)
         : (stageRecord?.percentage ?? -1);
-      const stageStars = hasAssigned
-        ? assigned.reduce((max, item) => Math.max(max, item.stars || 0), 0)
-        : (stageRecord?.stars || 0);
       const builtInActivity = useBuiltInQuest
         ? createBuiltInQuestActivity(stageDef, stageRecord)
         : null;
@@ -316,7 +309,6 @@ export const buildOceanStageMap = ({
         hasAssignedActivity: hasAssigned || useBuiltInQuest,
         isCompleted: stageCompleted,
         bestScore: bestStageScore >= 0 ? bestStageScore : null,
-        stars: stageStars,
         warmupQuestions: getBuiltInQuestionsForStage(stageDef.stageNumber)
       };
     }
@@ -332,7 +324,6 @@ export const buildOceanStageMap = ({
       hasAssignedActivity: true,
       isCompleted: questActivity.isCompleted,
       bestScore: questActivity.bestScore,
-      stars: questActivity.stars,
       warmupQuestions: questActivity.questions
     };
   });
@@ -517,8 +508,14 @@ export const summarizeEarnedBadgesByCourseModule = ({
     const courseId = entry.courseId ? String(entry.courseId) : '';
     const matchedCourse = courseId ? courseById[courseId] : null;
     const courseTitle = entry.courseTitle || matchedCourse?.title || matchedCourse?.name || '';
-    const moduleTitle = entry.moduleTitle || (modId ? `Module #${modId}` : 'Activity Map');
-    const groupKey = modId || (moduleTitle ? `mod-${moduleTitle}` : courseId || 'activity-map');
+    const moduleTitle = entry.moduleTitle || (modId ? `Module #${modId}` : courseTitle || 'Course Activity Map');
+    const groupKey = modId
+      ? `mod-${modId}`
+      : courseId
+        ? `course-${courseId}`
+        : moduleTitle
+          ? `title-${moduleTitle}`
+          : 'activity-map';
 
     if (!groups[groupKey]) {
       groups[groupKey] = {
@@ -551,4 +548,95 @@ export const summarizeEarnedBadgesByCourseModule = ({
       badges: Object.values(group.badgesByStage).sort((a, b) => a.stageNumber - b.stageNumber)
     }))
     .filter((group) => group.badges.length > 0);
+};
+
+export const getCourseStageSummary = ({
+  completedMap = {},
+  courseId = null,
+  courseTitle = '',
+  creatorActivities = []
+} = {}) => {
+  const cleanCourseId = courseId !== null && courseId !== undefined && courseId !== '' ? String(courseId) : '';
+  const cleanCourseTitle = String(courseTitle || '').trim().toLowerCase();
+
+  const matchesCourseEntry = (entryKey = '', entry = {}) => {
+    if (!entry) return false;
+    if (cleanCourseId && entry.courseId !== null && entry.courseId !== undefined && String(entry.courseId) === cleanCourseId) {
+      return true;
+    }
+    if (cleanCourseId && String(entryKey).startsWith(`course-${cleanCourseId}-stage-quest-`)) {
+      return true;
+    }
+    if (cleanCourseTitle && String(entry.courseTitle || '').trim().toLowerCase() === cleanCourseTitle) {
+      return true;
+    }
+    return false;
+  };
+
+  if (Array.isArray(creatorActivities) && creatorActivities.length > 0) {
+    const stages = buildOceanStageMap({
+      creatorActivities,
+      completedMap,
+      moduleContext: { courseId, course: courseTitle }
+    });
+    const earnedByStage = {};
+    stages.forEach((stage) => {
+      if (stage.status === 'completed' || stage.rewardEarned) {
+        earnedByStage[stage.stageNumber] = {
+          ...stage,
+          badgeId: stage.rewardBadgeId,
+          badgeName: stage.rewardName
+        };
+      }
+    });
+    Object.entries(completedMap || {}).forEach(([entryKey, entry]) => {
+      if (!entry || (!entry.passed && Number(entry.percentage || 0) < 40)) return;
+      if (!matchesCourseEntry(entryKey, entry)) return;
+      const stageNum = resolveEntryStageNumber(entryKey, entry);
+      if (stageNum >= 1 && stageNum <= 5 && !earnedByStage[stageNum]) {
+        const stageDef = getOceanStageMeta(stageNum);
+        earnedByStage[stageNum] = {
+          ...stageDef,
+          status: 'completed',
+          rewardEarned: true,
+          badgeId: stageDef.rewardBadgeId,
+          badgeName: stageDef.rewardName,
+          bestScore: entry.percentage ?? null
+        };
+      }
+    });
+    const earnedBadges = Object.values(earnedByStage).sort((a, b) => a.stageNumber - b.stageNumber);
+    return {
+      stagesCompleted: earnedBadges.length,
+      totalStages: OCEAN_STAGES.length,
+      earnedBadges,
+      isCourseCompleted: earnedBadges.length >= OCEAN_STAGES.length
+    };
+  }
+
+  const earnedByStage = {};
+  Object.entries(completedMap || {}).forEach(([entryKey, entry]) => {
+    if (!entry || (!entry.passed && Number(entry.percentage || 0) < 40)) return;
+    if (!matchesCourseEntry(entryKey, entry)) return;
+    const stageNum = resolveEntryStageNumber(entryKey, entry);
+    if (stageNum >= 1 && stageNum <= 5 && !earnedByStage[stageNum]) {
+      const stageDef = getOceanStageMeta(stageNum);
+      earnedByStage[stageNum] = {
+        ...stageDef,
+        status: 'completed',
+        rewardEarned: true,
+        badgeId: stageDef.rewardBadgeId,
+        badgeName: stageDef.rewardName,
+        bestScore: entry.percentage ?? null
+      };
+    }
+  });
+
+  const earnedBadges = Object.values(earnedByStage).sort((a, b) => a.stageNumber - b.stageNumber);
+  return {
+    stagesCompleted: earnedBadges.length,
+    totalStages: OCEAN_STAGES.length,
+    earnedBadges,
+    isCourseCompleted: earnedBadges.length >= OCEAN_STAGES.length
+  };
 };

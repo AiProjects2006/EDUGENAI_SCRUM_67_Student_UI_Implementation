@@ -469,6 +469,38 @@
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
+.course-stage-batches {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(102, 242, 255, 0.25);
+}
+
+.course-stage-count {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #bceeff;
+}
+
+.course-mini-batches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.course-mini-batches img {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #ffd166;
+}
+
 /* Enrollment Request Modal */
 .enroll-modal-backdrop {
   position: fixed;

@@ -1,5 +1,3 @@
-<<<<<<< Updated upstream
-=======
 import { apiRequest } from './api';
 
 // Map UI names to ActivityType enum understood by Activity Service
@@ -925,4 +923,3 @@ class AIService {
 
 export const aiService = new AIService();
 export default aiService;
->>>>>>> Stashed changes

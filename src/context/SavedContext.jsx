@@ -6,12 +6,19 @@ export const useSaved = () => useContext(SavedContext);
 
 export const SavedProvider = ({ children }) => {
   const [savedItems, setSavedItems] = useState(() => {
-    const local = localStorage.getItem('edugen_saved');
-    return local ? JSON.parse(local) : [];
+    try {
+      const local = localStorage.getItem('edugen_saved');
+      const parsed = local ? JSON.parse(local) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
   });
 
   useEffect(() => {
-    localStorage.setItem('edugen_saved', JSON.stringify(savedItems));
+    try {
+      localStorage.setItem('edugen_saved', JSON.stringify(savedItems));
+    } catch (_) {}
   }, [savedItems]);
 
   const saveItem = (item) => {

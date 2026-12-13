@@ -279,8 +279,8 @@ function buildOfflineFallbackBundle(user, progress, pref, snapshot) {
 
   const mascotTip =
     avg >= 80
-      ? `Awesome ${avg}% score! You are ready for harder challenges and Gold/Diamond batches!`
-      : `Let's focus on ${targetSubject} to raise your stars and unlock your next batch!`;
+      ? `Awesome ${avg}% score! You are ready to clear harder Activity Map stages and earn your Ocean Champion batch!`
+      : `Let's focus on ${targetSubject} modules to strengthen your skills and unlock your next Activity Map batch!`;
 
   return {
     userId: resolveStudentUserId(user),
@@ -294,7 +294,7 @@ function buildOfflineFallbackBundle(user, progress, pref, snapshot) {
       gradeLevel: user?.grade || 'Grade 4',
       learningStyle: pref?.learningStyle || 'INTERACTIVE',
       difficultyPreference: pref?.difficultyLevel || 'ADAPTIVE',
-      starsEarned: progress?.starsEarned || 0,
+      earnedBatchesCount: (progress?.badges || []).filter((b) => b.earned).length,
       averageScore: avg,
       mapActivitiesDone: progress?.mapActivitiesDone || 0
     },

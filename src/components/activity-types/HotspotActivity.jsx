@@ -1,16 +1,13 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { AppIcon } from '../common/AppIcon/AppIcon';
 
 const HotspotActivity = ({ data, onAnswerSubmit }) => {
   const [showResult, setShowResult] = useState(false);
   const [clickPos, setClickPos] = useState(null);
+  const [selectedRegionId, setSelectedRegionId] = useState(null);
+  const [imgFailed, setImgFailed] = useState(false);
   const imgRef = useRef(null);
 
-<<<<<<< Updated upstream
-  const handleImageClick = (e) => {
-    if (showResult) return;
-
-=======
   const regions = Array.isArray(data.regions) ? data.regions : [];
   const isCoordinateBoxMode = regions.length > 0 && regions.every((r) => r.isCoordinateBox);
   const hasPinRegions = regions.length > 0 && !isCoordinateBoxMode;
@@ -64,24 +61,12 @@ const HotspotActivity = ({ data, onAnswerSubmit }) => {
     if (showResult || hasPinRegions) return;
     if (!imgRef.current) return;
 
->>>>>>> Stashed changes
     const rect = imgRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const xPercent = (x / rect.width) * 100;
     const yPercent = (y / rect.height) * 100;
 
-<<<<<<< Updated upstream
-    setClickPos({ x, y });
-
-    // Mocking the hotspot logic: For "roots", let's assume the bottom 45% of the image is the correct zone
-    const isCorrect = yPercent >= 55; // Clicked in the bottom 45%
-
-    setShowResult(true);
-
-    if (onAnswerSubmit) {
-      onAnswerSubmit(isCorrect, isCorrect ? data.correctFeedback : data.incorrectFeedback, isCorrect ? "Clicked correct area" : "Clicked wrong area");
-=======
     setClickPos({ x, y, xPercent, yPercent });
     const isCorrect = isCoordinateBoxMode
       ? regions.some((r) => isInsideCoordinateBox(xPercent, yPercent, r))
@@ -94,7 +79,6 @@ const HotspotActivity = ({ data, onAnswerSubmit }) => {
         isCorrect ? data.correctFeedback : data.incorrectFeedback,
         isCorrect ? `Clicked target area (${Math.round(xPercent)}%, ${Math.round(yPercent)}%)` : `Clicked (${Math.round(xPercent)}%, ${Math.round(yPercent)}%)`
       );
->>>>>>> Stashed changes
     }
   };
 
@@ -106,33 +90,6 @@ const HotspotActivity = ({ data, onAnswerSubmit }) => {
       </h2>
 
       <div className="hotspot-image-container" style={{ position: 'relative', display: 'inline-block', margin: '0 auto' }}>
-<<<<<<< Updated upstream
-        {data.imageUrl ? (
-           <div 
-             ref={imgRef}
-             className="hotspot-image-wrapper glass-panel" 
-             style={{ padding: '10px', cursor: showResult ? 'default' : 'crosshair' }}
-             onClick={handleImageClick}
-           >
-             {/* If the image doesn't load, show a placeholder box */}
-             <img 
-               src={data.imageUrl} 
-               alt="Activity diagram" 
-               style={{ maxWidth: '100%', maxHeight: '400px', display: 'block', borderRadius: '8px' }}
-               onError={(e) => {
-                 e.target.style.display = 'none';
-                 e.target.nextSibling.style.display = 'flex';
-               }}
-             />
-             <div 
-               className="image-placeholder" 
-               style={{ display: 'none', width: '300px', height: '400px', background: 'rgba(0,0,0,0.3)', color: 'white', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', borderRadius: '8px' }}
-             >
-                <span style={{ fontSize: '3rem' }}><AppIcon icon="twemoji:herb" /></span>
-                <p>Plant Diagram (Missing Image)</p>
-                <div style={{ marginTop: 'auto', padding: '20px', borderTop: '2px dashed #4facfe', width: '100%', textAlign: 'center' }}>
-                  Roots Zone (Bottom 30%)
-=======
         <div
           ref={imgRef}
           className="hotspot-image-wrapper glass-panel"
@@ -159,46 +116,13 @@ const HotspotActivity = ({ data, onAnswerSubmit }) => {
               </p>
               {!hasPinRegions && !isCoordinateBoxMode && (
                 <div style={{ marginTop: 'auto', padding: '16px', borderTop: '2px dashed #4facfe', width: '100%', textAlign: 'center' }}>
-                  Click Target Zone (Lower Section)
->>>>>>> Stashed changes
-                </div>
-             </div>
-
-<<<<<<< Updated upstream
-             {/* Show where they clicked */}
-             {showResult && clickPos && (
-               <div 
-                 style={{
-                   position: 'absolute',
-                   left: clickPos.x - 15,
-                   top: clickPos.y - 15,
-                   width: '30px',
-                   height: '30px',
-                   borderRadius: '50%',
-                   background: 'rgba(255, 255, 255, 0.8)',
-                   border: '3px solid #ff0055',
-                   boxShadow: '0 0 10px rgba(0,0,0,0.5)',
-                   pointerEvents: 'none',
-                   display: 'flex',
-                   alignItems: 'center',
-                   justifyContent: 'center',
-                   fontSize: '1rem'
-                 }}
-               >
-                 <AppIcon icon="twemoji:round-pushpin" />
+                 Click Target Zone (Lower Section)
                </div>
-             )}
-           </div>
-        ) : (
-          <div className="glass-panel" style={{ padding: '2rem' }}>No image provided for this activity.</div>
-        )}
-      </div>
+              )}
+             </div>
+           )}
 
-      <div className="activity-actions">
-        {/* We don't need a submit button because clicking the image IS the submission */}
-        {!showResult && <p style={{ color: '#666', fontStyle: 'italic' }}>Click directly on the image to answer.</p>}
-=======
-          {/* Interactive Hotspot Region Pins */}
+           {/* Interactive Hotspot Region Pins */}
           {hasPinRegions &&
             regions.map((region, idx) => {
               const rId = region.id || region.label || String(idx);
@@ -281,7 +205,6 @@ const HotspotActivity = ({ data, onAnswerSubmit }) => {
               : 'Click directly on the diagram target area to submit your answer.'}
           </p>
         )}
->>>>>>> Stashed changes
       </div>
     </div>
   );

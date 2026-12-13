@@ -1,21 +1,23 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useUser } from '../../../context/UserContext';
 import OceanBackground from '../../../components/layout/OceanBackground/OceanBackground';
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
+import { loginStudent } from '../../../services/AuthService';
 import '../registration/Registration.css';
 
 const Login = () => {
   const navigate = useNavigate();
+  const { updateUser } = useUser();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     if (password.length < 4) return;
-<<<<<<< Updated upstream
-    navigate('/dashboard'); // Direct to dashboard on login
-=======
     setError('');
     setLoading(true);
 
@@ -44,7 +46,6 @@ const Login = () => {
     } finally {
       setLoading(false);
     }
->>>>>>> Stashed changes
   };
 
   return (
@@ -97,7 +98,8 @@ const Login = () => {
               </span>
             </div>
           </div>
-          <button type="submit" className="btn-primary" disabled={password && password.length < 4}>Log In</button>
+          {error && <div style={{ color: '#ef476f', marginBottom: '1rem', fontWeight: 'bold' }}>{error}</div>}
+          <button type="submit" className="btn-primary" disabled={loading || password.length < 4}>{loading ? 'Logging in…' : 'Log In'}</button>
         </form>
         <p className="login-link">
           New here? <span onClick={() => navigate('/registration')}>Register now</span>

@@ -1,5 +1,3 @@
-<<<<<<< Updated upstream
-=======
 const GATEWAY_URL = import.meta.env.VITE_GATEWAY_URL || 'http://localhost:8087';
 const ACTIVITY_SERVICE_URL = import.meta.env.VITE_ACTIVITY_SERVICE_URL || 'http://localhost:8083';
 const PROGRESS_SERVICE_URL = import.meta.env.VITE_PROGRESS_SERVICE_URL || 'http://localhost:8088';
@@ -100,4 +98,3 @@ export async function apiRequest(path, options = {}) {
 }
 
 export default { apiRequest };
->>>>>>> Stashed changes

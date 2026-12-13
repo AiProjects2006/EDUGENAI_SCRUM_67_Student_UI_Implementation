@@ -302,7 +302,7 @@
     font-size: 2.3rem;
 }
 
-.stage-stars-pill {
+.stage-score-pill {
     position: absolute;
     bottom: -10px;
     left: 50%;
@@ -310,21 +310,27 @@
     z-index: 5;
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 5px;
     padding: 4px 12px;
     border-radius: 999px;
     background: #061c3f;
-    border: 2px solid #ffd166;
-    font-size: 0.95rem;
+    border: 2px solid #06d6a0;
+    font-size: 0.9rem;
     white-space: nowrap;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 .stage-score-pct {
-    margin-left: 4px;
-    font-size: 0.8rem;
+    margin-left: 2px;
+    font-size: 0.82rem;
     font-weight: 800;
-    color: #ffd166;
+    color: #a7f3d0;
+}
+
+.course-done-pill {
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.25), rgba(6, 214, 160, 0.22));
+    border-color: rgba(255, 209, 102, 0.65);
+    color: #ffe8a3;
 }
 
 .stage-live-tag {

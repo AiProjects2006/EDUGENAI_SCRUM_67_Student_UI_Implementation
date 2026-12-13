@@ -4,7 +4,9 @@ import { useOceanAudio } from '../../../context/AudioContext';
 import { useSaved } from '../../../context/SavedContext';
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
 import { useUser } from '../../../context/UserContext';
+import { useProgress } from '../../../context/ProgressContext';
 import { fetchPublishedCourses } from '../../../services/CourseService';
+import { getCourseStageSummary } from '../activity-map/oceanStages';
 import {
   fetchStudentEnrollments,
   requestCourseEnrollment,
@@ -58,6 +60,7 @@ const Courses = () => {
   const { triggerMascotVoice } = useOceanAudio();
   const { saveItem, removeItem, isSaved } = useSaved();
   const { user } = useUser();
+  const { progress } = useProgress();
 
   const [activeCategory, setActiveCategory] = useState(location.state?.category || 'All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -85,21 +88,6 @@ const Courses = () => {
 
   useEffect(() => {
     let active = true;
-<<<<<<< Updated upstream
-    const load = () =>
-      fetchPublishedCourses()
-        .then((data) => {
-          if (active) {
-            setApiUnits(data);
-            setApiLoaded(true);
-          }
-        })
-        .catch(() => {});
-
-    load();
-    const interval = setInterval(load, 15000);
-    window.addEventListener('focus', load);
-=======
     const safeLoad = () => {
       if (active) loadAll();
     };
@@ -129,20 +117,15 @@ const Courses = () => {
     } catch (_) {}
 
     const interval = setInterval(safeLoad, 4000);
->>>>>>> Stashed changes
 
     return () => {
       active = false;
       clearInterval(interval);
-<<<<<<< Updated upstream
-      window.removeEventListener('focus', load);
-=======
       window.removeEventListener('focus', safeLoad);
       window.removeEventListener('storage', safeLoad);
       window.removeEventListener('coursesUpdated', safeLoad);
       window.removeEventListener('enrollmentsUpdated', safeLoad);
       if (channel) channel.close();
->>>>>>> Stashed changes
     };
   }, [loadAll]);
 
@@ -150,29 +133,6 @@ const Courses = () => {
     triggerMascotVoice("Let's start your Learning Journey! Pick a course to enroll or continue!");
   }, [triggerMascotVoice]);
 
-<<<<<<< Updated upstream
-  const mockUnits = [
-    { id: 1, title: 'Fractions & Decimals', subject: 'Math', status: 'completed', image: 'twemoji:input-numbers' },
-    { id: 2, title: 'Geometry Basics', subject: 'Math', status: 'unlocked', image: 'twemoji:triangular-ruler' },
-    { id: 3, title: 'Advanced Algebra', subject: 'Math', status: 'unlocked', image: 'twemoji:abacus' },
-    { id: 4, title: 'Marine Biology', subject: 'Science', status: 'unlocked', image: 'twemoji:tropical-fish' },
-  ];
-
-  const units = apiLoaded
-    ? apiUnits
-    : user?.courses?.length > 0 
-    ? user.courses.map((c, idx) => ({
-        id: c.id || idx,
-        title: c.name,
-        subject: c.category,
-        status: 'unlocked',
-        image: c.icon
-      }))
-    : mockUnits;
-
-  // Only show 'All' and the subjects the student is actually enrolled in
-  const categories = ['All', ...new Set(units.map(u => u.subject))];
-=======
   useEffect(() => {
     if (!toastBanner) return undefined;
     const timer = setTimeout(() => setToastBanner(null), 5000);
@@ -200,21 +160,15 @@ const Courses = () => {
       : [];
 
   const categories = ['All', ...new Set(units.map((u) => u.subject).filter(Boolean))];
->>>>>>> Stashed changes
 
   const filteredUnits = units.filter((u) => {
     const matchesCategory = activeCategory === 'All' || u.subject === activeCategory;
-<<<<<<< Updated upstream
-    const matchesSearch = u.title.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-=======
     const q = searchQuery.trim().toLowerCase();
     if (!q) return matchesCategory;
     const matchesTitle = (u.title || '').toLowerCase().includes(q);
     const matchesDesc = (u.description || '').toLowerCase().includes(q);
     const matchesCreator = (u.creatorName || '').toLowerCase().includes(q);
     return matchesCategory && (matchesTitle || matchesDesc || matchesCreator);
->>>>>>> Stashed changes
   });
 
   const openEnrollModal = (course) => {
@@ -275,15 +229,9 @@ const Courses = () => {
           </p>
         </div>
         <div className="search-bar">
-<<<<<<< Updated upstream
-          <input 
-            type="text" 
-            placeholder="Search for a course..." 
-=======
           <input
             type="text"
             placeholder="Search courses or creators..."
->>>>>>> Stashed changes
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -316,13 +264,8 @@ const Courses = () => {
       )}
 
       <div className="categories-filter">
-<<<<<<< Updated upstream
-        {categories.map(cat => (
-          <button 
-=======
         {categories.map((cat) => (
           <button
->>>>>>> Stashed changes
             key={cat}
             type="button"
             className={`filter-btn ${activeCategory === cat ? 'active' : ''}`}
@@ -334,46 +277,6 @@ const Courses = () => {
       </div>
 
       <div className="courses-grid">
-<<<<<<< Updated upstream
-        {filteredUnits.map(unit => (
-          <div key={unit.id} className={`course-card glass-panel ${unit.status}`} onMouseEnter={() => triggerMascotVoice(unit.title)}>
-            <div className="course-image">
-              {unit.thumbnailUrl
-                ? <img src={unit.thumbnailUrl} alt={unit.title} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'cover', borderRadius: '12px' }} />
-                : <AppIcon icon={unit.image} />}
-            </div>
-            <div className="course-content">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <h3>{unit.title}</h3>
-                <button 
-                  className={`gamified-star-btn ${isSaved(unit.id, 'Courses') ? 'saved' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (isSaved(unit.id, 'Courses')) {
-                      removeItem(unit.id, 'Courses');
-                    } else {
-                      saveItem({ id: unit.id, type: 'Courses', title: unit.title, icon: unit.image });
-                    }
-                  }}
-                  title="Save to Treasure Chest"
-                >
-                  <AppIcon icon="twemoji:star" />
-                </button>
-              </div>
-              <p className="subject-tag">{unit.subject}</p>
-              
-              {unit.status === 'locked' ? (
-                <button className="btn-secondary disabled">Locked <AppIcon icon="twemoji:locked" /></button>
-              ) : (
-                <button className="btn-primary" onClick={() => navigate('/modules', { state: { course: unit.title, courseId: unit.courseId || unit.id } })}>
-                  {unit.status === 'completed' ? <><AppIcon icon="twemoji:check-mark-button" /> Review</> : <><AppIcon icon="twemoji:play-button" /> Continue</>}
-                </button>
-              )}
-            </div>
-            {unit.status === 'completed' && <div className="completion-badge"><AppIcon icon="twemoji:star" /></div>}
-          </div>
-        ))}
-=======
         {filteredUnits.length === 0 ? (
           <div className="empty-courses glass-panel">
             <span className="empty-courses-icon">
@@ -392,12 +295,24 @@ const Courses = () => {
               enrollments,
               unit
             );
-            const isApproved = enrollState === 'ACCEPTED' || enrollState === 'COMPLETED';
+            const stageSummary = getCourseStageSummary({
+              courseId: unit.courseId || unit.id,
+              courseTitle: unit.title,
+              completedMap: progress?.completedMapActivities || {}
+            });
+            const isLocallyCompleted =
+              stageSummary.isCourseCompleted ||
+              Boolean(progress?.completedCourses?.[String(unit.courseId || unit.id)]) ||
+              Boolean(progress?.completedCourses?.[unit.title]);
+            const effectiveEnrollState =
+              isLocallyCompleted && enrollState === 'ACCEPTED' ? 'COMPLETED' : enrollState;
+            const isApproved =
+              effectiveEnrollState === 'ACCEPTED' || effectiveEnrollState === 'COMPLETED';
 
             return (
               <div
                 key={unit.id}
-                className={`course-card glass-panel enroll-state-${enrollState.toLowerCase()}`}
+                className={`course-card glass-panel enroll-state-${effectiveEnrollState.toLowerCase()}`}
                 onMouseEnter={() => triggerMascotVoice(unit.title)}
               >
                 {/* Top Meta Row: Subject / Grade + Enrollment Pill & Save Star */}
@@ -410,22 +325,22 @@ const Courses = () => {
                   </div>
 
                   <div className="course-top-actions">
-                    {enrollState === 'ACCEPTED' && (
+                    {effectiveEnrollState === 'ACCEPTED' && (
                       <span className="enrollment-status-chip chip-enrolled">
                         ✓ Enrolled
                       </span>
                     )}
-                    {enrollState === 'COMPLETED' && (
+                    {effectiveEnrollState === 'COMPLETED' && (
                       <span className="enrollment-status-chip chip-completed">
-                        ★ Completed
+                        <AppIcon icon="twemoji:trophy" /> Completed
                       </span>
                     )}
-                    {enrollState === 'PENDING' && (
+                    {effectiveEnrollState === 'PENDING' && (
                       <span className="enrollment-status-chip chip-pending">
                         ⏳ Pending
                       </span>
                     )}
-                    {enrollState === 'REJECTED' && (
+                    {effectiveEnrollState === 'REJECTED' && (
                       <span className="enrollment-status-chip chip-rejected">
                         Declined
                       </span>
@@ -471,6 +386,27 @@ const Courses = () => {
                   <p className="course-description" title={unit.description}>
                     {unit.description}
                   </p>
+                  {isApproved && (
+                    <div className="course-stage-batches">
+                      <span className="course-stage-count">
+                        {effectiveEnrollState === 'COMPLETED'
+                          ? 'Course Completed • 5/5 Batches'
+                          : `${stageSummary.stagesCompleted}/5 Activity Map Batches`}
+                      </span>
+                      {stageSummary.earnedBadges.length > 0 && (
+                        <div className="course-mini-batches">
+                          {stageSummary.earnedBadges.map((b) => (
+                            <img
+                              key={b.badgeId || b.stageNumber}
+                              src={b.image}
+                              alt={b.rewardName}
+                              title={`${b.rewardName} Batch`}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Course Owner (Content Creator) Profile Picture & Name */}
@@ -504,7 +440,7 @@ const Courses = () => {
                         })
                       }
                     >
-                      {enrollState === 'COMPLETED' ? (
+                      {effectiveEnrollState === 'COMPLETED' ? (
                         <>
                           <AppIcon icon="twemoji:check-mark-button" /> Review Course
                         </>
@@ -514,7 +450,7 @@ const Courses = () => {
                         </>
                       )}
                     </button>
-                  ) : enrollState === 'PENDING' ? (
+                  ) : effectiveEnrollState === 'PENDING' ? (
                     <div className="pending-approval-box">
                       <button
                         type="button"
@@ -527,7 +463,7 @@ const Courses = () => {
                         Sent to {unit.creatorName} for approval
                       </span>
                     </div>
-                  ) : enrollState === 'REJECTED' ? (
+                  ) : effectiveEnrollState === 'REJECTED' ? (
                     <div className="rejected-enrollment-box">
                       {enrollRecord?.rejectionReason && (
                         <p className="rejection-note">
@@ -553,16 +489,15 @@ const Courses = () => {
                   )}
                 </div>
 
-                {enrollState === 'COMPLETED' && (
-                  <div className="completion-badge">
-                    <AppIcon icon="twemoji:star" />
+                {effectiveEnrollState === 'COMPLETED' && (
+                  <div className="completion-badge" title="Course Completed — All 5 Activity Map Batches Earned">
+                    <AppIcon icon="twemoji:trophy" />
                   </div>
                 )}
               </div>
             );
           })
         )}
->>>>>>> Stashed changes
       </div>
 
       {/* Enrollment Request Modal */}

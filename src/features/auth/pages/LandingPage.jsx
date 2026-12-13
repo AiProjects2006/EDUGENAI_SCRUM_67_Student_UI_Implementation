@@ -5,14 +5,18 @@ import OceanBackground from '../../../components/layout/OceanBackground/OceanBac
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
 import './LandingPage.css';
 
+const STUDENT_PORTAL_URL =
+  import.meta.env.VITE_STUDENT_UI_URL ||
+  import.meta.env.VITE_STUDENT_PORTAL_URL ||
+  'http://localhost:5175';
 const ADMIN_PORTAL_URL =
   import.meta.env.VITE_ADMIN_UI_URL ||
   import.meta.env.VITE_ADMIN_PORTAL_URL ||
-  'http://localhost:5174';
+  'http://localhost:5173';
 const CREATOR_PORTAL_URL =
   import.meta.env.VITE_CREATOR_UI_URL ||
   import.meta.env.VITE_CREATOR_PORTAL_URL ||
-  'http://localhost:5175';
+  'http://localhost:5174';
 
 const LandingPage = () => {
   const [roleModalOpen, setRoleModalOpen] = useState(false);
@@ -320,7 +324,11 @@ const LandingPage = () => {
                 className="role-popup-card role-popup-student"
                 onClick={() => {
                   setRoleModalOpen(false);
-                  navigate('/registration');
+                  if (window.location.origin === STUDENT_PORTAL_URL.replace(/\/$/, '')) {
+                    navigate('/registration');
+                  } else {
+                    window.location.href = `${STUDENT_PORTAL_URL}/registration`;
+                  }
                 }}
               >
                 <span className="role-popup-icon" aria-hidden="true">

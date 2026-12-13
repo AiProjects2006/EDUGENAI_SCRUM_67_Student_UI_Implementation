@@ -14,6 +14,20 @@ export const fetchStudentProgressSummary = async (user) => {
   return unwrap(res);
 };
 
+/**
+ * Fetch the progress roll-up for one course through the API Gateway.
+ * The Progress Tracking Service returns module completion and the overall
+ * course percentage; the Student UI combines that with its five Activity Map
+ * stages to render course-scoped batches.
+ */
+export const fetchStudentCourseProgress = async (courseId, user) => {
+  const numericCourseId = Number(courseId);
+  if (!Number.isFinite(numericCourseId) || numericCourseId <= 0) return null;
+  const userId = resolveStudentUserId(user);
+  const res = await apiRequest(`/api/v1/progress/courses/${numericCourseId}/user/${userId}`);
+  return unwrap(res);
+};
+
 export const fetchStudentBadges = async (user) => {
   const userId = resolveStudentUserId(user);
   const res = await apiRequest(`/api/v1/progress/badges/user/${userId}`);
@@ -77,6 +91,7 @@ export const submitPracticeActivityProgress = async (user, payload) => {
 
 export default {
   fetchStudentProgressSummary,
+  fetchStudentCourseProgress,
   fetchStudentBadges,
   fetchStudentModuleLevels,
   fetchStudentActivityHistory,

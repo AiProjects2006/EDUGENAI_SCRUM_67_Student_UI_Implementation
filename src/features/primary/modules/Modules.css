@@ -311,6 +311,8 @@
   border-radius: 50%;
   object-fit: cover;
   border: 1.5px solid #ffd166;
+  font-size: 1.2rem;
+  margin-bottom: 0.65rem;
 }
 
 .module-card-actions {
@@ -326,6 +328,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
+  gap: 0.4rem;
 }
 
 .path-connector {

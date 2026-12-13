@@ -420,7 +420,7 @@ export const getCourseStageProgress = ({
         ? entryCourseId === targetCourseId
         : Boolean(keyCourseMatch && keyCourseMatch[1] === targetCourseId);
     }
-    if (!belongsToCourse && targetCourseTitle && entryCourseTitle) {
+    if (!belongsToCourse && targetCourseTitle && entryCourseTitle && (!targetCourseId || !entryCourseId)) {
       belongsToCourse = entryCourseTitle === targetCourseTitle;
     }
     if (!belongsToCourse && targetModuleIds.size && entryModuleId) {

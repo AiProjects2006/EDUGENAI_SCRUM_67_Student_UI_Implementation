@@ -47,7 +47,10 @@ const Modules = () => {
       try {
         const mods = await fetchCourseModules(courseId, courseTitle).catch(() => []);
         const safeModules = Array.isArray(mods) ? mods : [];
-        const modIds = safeModules.map((m) => m.moduleId || m.id);
+        const modIds = safeModules
+          .map((module) => module.moduleId || module.id)
+          .filter((id) => id !== null && id !== undefined);
+
         const [counts, summary] = await Promise.all([
           fetchAllSlideCounts(modIds).catch(() => ({})),
           aiService.fetchModuleActivitySummary(safeModules, courseId, courseTitle).catch(() => ({}))

@@ -37,6 +37,7 @@ const createDefaultState = () => ({
   coursesCompleted: 0,
   modulesCompleted: 0,
   activitiesDone: 0,
+  starsEarned: 0,
   mapActivitiesDone: 0,
   practiceActivitiesDone: 0,
   averageScore: 0,
@@ -284,6 +285,7 @@ export const ProgressProvider = ({ children }) => {
             ),
             modulesCompleted: Math.max(prev.modulesCompleted, Number(summary.modulesCompleted || 0)),
             activitiesDone: Math.max(prev.activitiesDone, Number(summary.activitiesDone || 0)),
+            starsEarned: Math.max(prev.starsEarned || 0, Number(summary.starsEarned || 0)),
             mapActivitiesDone: Math.max(prev.mapActivitiesDone, Number(summary.mapActivitiesDone || 0)),
             practiceActivitiesDone: Math.max(
               prev.practiceActivitiesDone,

@@ -38,6 +38,10 @@ body {
   overflow-x: hidden;
 }
 
+html {
+  overflow-x: hidden;
+}
+
 /* Global Typography */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-headers);
@@ -317,6 +321,30 @@ a {
 .gamified-star-btn.saved:active {
   transform: translateY(4px);
   box-shadow: 0 0 0 #d49a00, 0 2px 5px rgba(255, 183, 3, 0.4);
+}
+
+/* --- GLOBAL MOBILE ADJUSTMENTS --- */
+@media (max-width: 768px) {
+  .header-content {
+    padding: 0 46px;
+    min-height: 40px;
+  }
+
+  .back-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .back-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .gamified-star-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1.4rem;
+  }
 }
 
 /* --- GLOBAL PRINT OVERRIDES --- */

@@ -11,11 +11,19 @@ import {
   getCourseEnrollmentInfo
 } from '../../../services/EnrollmentService';
 import { fetchStudentCourseProgress } from '../../../services/ProgressService';
+<<<<<<< Updated upstream
 import {
   OCEAN_STAGES,
   getCourseStageProgress,
   getCourseStageSummary,
   getOceanStageMeta
+=======
+import aiService, { getQuestionTypeMeta, normalizeActivityEnum } from '../../../services/AIService';
+import {
+  OCEAN_STAGES,
+  getCourseStageProgress,
+  getCourseStageSummary
+>>>>>>> Stashed changes
 } from '../activity-map/oceanStages';
 import './Progress.css';
 
@@ -26,7 +34,35 @@ const ACTIVE_ENROLLMENT_STATUSES = new Set([
   'COMPLETED'
 ]);
 
+<<<<<<< Updated upstream
 const normalizeCourseTitle = (value = '') => String(value || '').trim().toLowerCase();
+=======
+const SUBJECT_THEMES = {
+  math: { tone: 'coral', icon: 'twemoji:abacus' },
+  mathematics: { tone: 'coral', icon: 'twemoji:abacus' },
+  science: { tone: 'mint', icon: 'twemoji:deciduous-tree' },
+  'environmental studies': { tone: 'mint', icon: 'twemoji:deciduous-tree' },
+  english: { tone: 'gold', icon: 'twemoji:open-book' },
+  ict: { tone: 'sky', icon: 'twemoji:desktop-computer' }
+};
+
+const FALLBACK_TONES = ['sky', 'coral', 'mint', 'gold', 'lavender'];
+
+const getSubjectTheme = (subject = '', index = 0) => {
+  const key = String(subject || '').trim().toLowerCase();
+  if (SUBJECT_THEMES[key]) return SUBJECT_THEMES[key];
+  if (key.includes('math')) return SUBJECT_THEMES.mathematics;
+  if (key.includes('science') || key.includes('environ')) return SUBJECT_THEMES.science;
+  if (key.includes('english')) return SUBJECT_THEMES.english;
+  if (key.includes('ict') || key.includes('comput')) return SUBJECT_THEMES.ict;
+  return {
+    tone: FALLBACK_TONES[index % FALLBACK_TONES.length],
+    icon: 'twemoji:books'
+  };
+};
+
+const normalizeText = (value = '') => String(value || '').trim().toLowerCase();
+>>>>>>> Stashed changes
 
 const getCourseId = (course = {}) => course.courseId ?? course.id ?? null;
 
@@ -35,7 +71,11 @@ const getCourseTitle = (course = {}) =>
 
 const getCourseMatchIndex = (courses, candidate) => {
   const candidateId = getCourseId(candidate);
+<<<<<<< Updated upstream
   const candidateTitle = normalizeCourseTitle(getCourseTitle(candidate));
+=======
+  const candidateTitle = normalizeText(getCourseTitle(candidate));
+>>>>>>> Stashed changes
 
   return courses.findIndex((course) => {
     const courseId = getCourseId(course);
@@ -48,16 +88,24 @@ const getCourseMatchIndex = (courses, candidate) => {
       String(courseId) === String(candidateId);
 
     const sameTitle =
+<<<<<<< Updated upstream
       candidateTitle && candidateTitle === normalizeCourseTitle(getCourseTitle(course));
+=======
+      candidateTitle && candidateTitle === normalizeText(getCourseTitle(course));
+>>>>>>> Stashed changes
 
     return Boolean(sameId || sameTitle);
   });
 };
 
 /**
+<<<<<<< Updated upstream
  * Build the course list used by the progress page. Active enrollments are the
  * primary source; locally recorded Activity Map results keep a course visible
  * while service data is being refreshed.
+=======
+ * Build the active course list for the progress page.
+>>>>>>> Stashed changes
  */
 const buildCourseCandidates = ({
   enrollments = [],
@@ -112,10 +160,17 @@ const buildCourseCandidates = ({
           courseId &&
           enrollment.courseId &&
           String(courseId) === String(enrollment.courseId);
+<<<<<<< Updated upstream
         const courseTitle = normalizeCourseTitle(getCourseTitle(course));
         const sameTitle =
           courseTitle &&
           courseTitle === normalizeCourseTitle(enrollment.courseTitle);
+=======
+        const courseTitle = normalizeText(getCourseTitle(course));
+        const sameTitle =
+          courseTitle &&
+          courseTitle === normalizeText(enrollment.courseTitle);
+>>>>>>> Stashed changes
 
         return Boolean(sameId || sameTitle);
       });
@@ -130,7 +185,10 @@ const buildCourseCandidates = ({
       });
     });
 
+<<<<<<< Updated upstream
   // Keep locally completed Activity Map courses visible during service delays.
+=======
+>>>>>>> Stashed changes
   Object.values(completedMap || {}).forEach((entry) => {
     if (!entry?.courseId && !entry?.courseTitle) return;
 
@@ -139,10 +197,14 @@ const buildCourseCandidates = ({
         return String(getCourseId(course)) === String(entry.courseId);
       }
 
+<<<<<<< Updated upstream
       return (
         normalizeCourseTitle(getCourseTitle(course)) ===
         normalizeCourseTitle(entry.courseTitle)
       );
+=======
+      return normalizeText(getCourseTitle(course)) === normalizeText(entry.courseTitle);
+>>>>>>> Stashed changes
     });
 
     addCandidate({
@@ -154,7 +216,10 @@ const buildCourseCandidates = ({
     });
   });
 
+<<<<<<< Updated upstream
   // A profile may contain courses before the Enrollment Service responds.
+=======
+>>>>>>> Stashed changes
   if (candidates.length === 0 && Array.isArray(user?.courses)) {
     user.courses.forEach((course) =>
       addCandidate({ ...course, enrollmentStatus: 'IN_PROGRESS' })
@@ -190,7 +255,11 @@ const getEarnedStageEntries = ({
 }) => {
   const targetCourseId =
     courseId === null || courseId === undefined ? '' : String(courseId);
+<<<<<<< Updated upstream
   const targetCourseTitle = normalizeCourseTitle(courseTitle);
+=======
+  const targetCourseTitle = normalizeText(courseTitle);
+>>>>>>> Stashed changes
   const targetModuleIds = new Set(
     (Array.isArray(moduleIds) ? moduleIds : []).map((id) => String(id))
   );
@@ -203,7 +272,11 @@ const getEarnedStageEntries = ({
       entry.courseId === null || entry.courseId === undefined
         ? ''
         : String(entry.courseId);
+<<<<<<< Updated upstream
     const entryCourseTitle = normalizeCourseTitle(entry.courseTitle);
+=======
+    const entryCourseTitle = normalizeText(entry.courseTitle);
+>>>>>>> Stashed changes
     const entryModuleId =
       entry.moduleId === null || entry.moduleId === undefined
         ? ''
@@ -249,6 +322,121 @@ const getEarnedStageEntries = ({
   return stageEntries;
 };
 
+<<<<<<< Updated upstream
+=======
+/**
+ * Match a recorded exercise entry to a specific module within a course.
+ */
+const entryMatchesModule = (entry, { moduleId, moduleTitle, courseId, courseTitle }) => {
+  if (!entry) return false;
+  const targetModId = moduleId !== null && moduleId !== undefined ? String(moduleId) : '';
+  const entryModId = entry.moduleId !== null && entry.moduleId !== undefined ? String(entry.moduleId) : '';
+
+  if (targetModId && entryModId) {
+    return targetModId === entryModId;
+  }
+
+  const targetModName = normalizeText(moduleTitle);
+  const entryModName = normalizeText(entry.moduleTitle);
+  if (!targetModName || !entryModName || targetModName !== entryModName) {
+    return false;
+  }
+
+  const targetCourseId = courseId !== null && courseId !== undefined ? String(courseId) : '';
+  const entryCourseId = entry.courseId !== null && entry.courseId !== undefined ? String(entry.courseId) : '';
+  if (targetCourseId && entryCourseId) {
+    return targetCourseId === entryCourseId;
+  }
+
+  const targetCourseName = normalizeText(courseTitle);
+  const entryCourseName = normalizeText(entry.courseTitle);
+  if (targetCourseName && entryCourseName) {
+    return targetCourseName === entryCourseName;
+  }
+
+  return true;
+};
+
+/**
+ * Collect deduplicated completed exercises for a single module from all progress sources.
+ */
+const collectDoneExercisesForModule = ({
+  moduleId,
+  moduleTitle,
+  courseId,
+  courseTitle,
+  completedModuleExercises = {},
+  recentScores = [],
+  completedMap = {}
+}) => {
+  const byKey = new Map();
+
+  const upsertDone = (key, record) => {
+    const prev = byKey.get(key);
+    if (!prev || Number(record.percentage || 0) > Number(prev.percentage || 0)) {
+      byKey.set(key, record);
+    }
+  };
+
+  // 1. Dedicated persistent module exercise records
+  Object.values(completedModuleExercises || {}).forEach((entry) => {
+    if (!entryMatchesModule(entry, { moduleId, moduleTitle, courseId, courseTitle })) return;
+    const rawType = entry.activityType || entry.title || 'Practice';
+    const normType = normalizeActivityEnum(rawType);
+    const meta = getQuestionTypeMeta(normType);
+    const dedupeKey = entry.exerciseId
+      ? `ex-${entry.exerciseId}`
+      : `type-${normType}-${normalizeText(entry.title)}`;
+    upsertDone(dedupeKey, {
+      key: dedupeKey,
+      label: meta.shortLabel || 'Exercise',
+      icon: meta.icon || 'twemoji:sparkles',
+      color: meta.color || '#06d6a0',
+      percentage: Math.round(Number(entry.percentage || 0)),
+      passed: Boolean(entry.passed || Number(entry.percentage || 0) >= 40)
+    });
+  });
+
+  // 2. Retroactive AI practice scores stored in recentScores
+  (Array.isArray(recentScores) ? recentScores : []).forEach((entry) => {
+    if (!entry || entry.source !== 'AI_PRACTICE') return;
+    if (!entryMatchesModule(entry, { moduleId, moduleTitle, courseId, courseTitle })) return;
+    const extractedTypeMatch = String(entry.activityTitle || '').match(/\(([^)]+)\)\s*$/);
+    const rawType = entry.activityType || (extractedTypeMatch ? extractedTypeMatch[1] : 'Practice');
+    const normType = normalizeActivityEnum(rawType);
+    const meta = getQuestionTypeMeta(normType);
+    const dedupeKey = entry.exerciseId
+      ? `ex-${entry.exerciseId}`
+      : `type-${normType}-${normalizeText(entry.activityTitle)}`;
+    upsertDone(dedupeKey, {
+      key: dedupeKey,
+      label: meta.shortLabel || 'Practice',
+      icon: meta.icon || 'twemoji:sparkles',
+      color: meta.color || '#06d6a0',
+      percentage: Math.round(Number(entry.percentage || 0)),
+      passed: Boolean(entry.passed || Number(entry.percentage || 0) >= 40)
+    });
+  });
+
+  // 3. Module-scoped creator exercises completed via map
+  Object.entries(completedMap || {}).forEach(([entryKey, entry]) => {
+    if (!entry || (!entry.passed && Number(entry.percentage || 0) < 40)) return;
+    if (!entry.moduleId || String(entry.moduleId) !== String(moduleId)) return;
+    const dedupeKey = `map-${entry.activityId || entryKey}`;
+    upsertDone(dedupeKey, {
+      key: dedupeKey,
+      label: entry.title || 'Exercise',
+      icon: 'twemoji:check-mark-button',
+      color: '#48cae4',
+      percentage: Math.round(Number(entry.percentage || 0)),
+      passed: true
+    });
+  });
+
+  return Array.from(byKey.values());
+};
+
+>>>>>>> Stashed changes
 const Progress = () => {
   const navigate = useNavigate();
   const { user } = useUser();
@@ -260,6 +448,7 @@ const Progress = () => {
   const [courseRows, setCourseRows] = useState([]);
   const [courseRowsLoading, setCourseRowsLoading] = useState(true);
 
+<<<<<<< Updated upstream
   const completedMap = progress?.completedMapActivities || {};
   const badges = progress?.badges || [];
   const earnedBadgesCount = badges.filter((badge) => badge.earned).length;
@@ -270,6 +459,11 @@ const Progress = () => {
     completedMapEntries.filter(
       (entry) => entry && (entry.passed || Number(entry.percentage || 0) >= 40)
     ).length
+=======
+  const completedMap = useMemo(
+    () => progress?.completedMapActivities || {},
+    [progress?.completedMapActivities]
+>>>>>>> Stashed changes
   );
 
   useEffect(() => {
@@ -316,12 +510,39 @@ const Progress = () => {
                 : Promise.resolve([])
             ]);
 
+<<<<<<< Updated upstream
             return {
               ...course,
               backendProgress: courseProgress,
               moduleIds: (Array.isArray(modules) ? modules : [])
                 .map((module) => module.moduleId || module.id)
                 .filter(Boolean)
+=======
+            const safeModules = Array.isArray(modules) ? modules : [];
+            const moduleActivitySummary = safeModules.length > 0
+              ? await aiService
+                  .fetchModuleActivitySummary(safeModules, numericCourseId, getCourseTitle(course))
+                  .catch(() => ({}))
+              : {};
+
+            const enrichedModules = safeModules.map((mod) => {
+              const mId = mod.moduleId || mod.id;
+              const summary = moduleActivitySummary[mId] || { count: 0, creatorCount: 0, types: [] };
+              const availableExercisesCount = Number(summary.count || 0) + Number(summary.creatorCount || 0);
+              return {
+                ...mod,
+                moduleId: mId,
+                availableExercisesCount,
+                exerciseTypes: summary.types || []
+              };
+            });
+
+            return {
+              ...course,
+              backendProgress: courseProgress,
+              modules: enrichedModules,
+              moduleIds: enrichedModules.map((m) => m.moduleId).filter(Boolean)
+>>>>>>> Stashed changes
             };
           })
         );
@@ -337,6 +558,7 @@ const Progress = () => {
 
     loadProgressCourses();
     window.addEventListener('focus', loadProgressCourses);
+<<<<<<< Updated upstream
     window.addEventListener('enrollmentsUpdated', loadProgressCourses);
 
     return () => {
@@ -373,6 +595,47 @@ const Progress = () => {
     Number(progress?.coursesCompleted || 0),
     Object.keys(progress?.completedCourses || {}).length,
     roadmapCourses.filter((course) => {
+=======
+    window.addEventListener('storage', loadProgressCourses);
+    window.addEventListener('enrollmentsUpdated', loadProgressCourses);
+
+    let channel = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        channel = new BroadcastChannel('edugenai_channel');
+        channel.onmessage = (event) => {
+          if (
+            !event.data ||
+            event.data.type === 'ENROLLMENTS_UPDATED' ||
+            event.data.type === 'MODULES_UPDATED' ||
+            event.data.type === 'STUDENT_PRACTICE_UPDATED'
+          ) {
+            loadProgressCourses();
+          }
+        };
+      }
+    } catch {
+      // BroadcastChannel unavailable
+    }
+
+    return () => {
+      active = false;
+      window.removeEventListener('focus', loadProgressCourses);
+      window.removeEventListener('storage', loadProgressCourses);
+      window.removeEventListener('enrollmentsUpdated', loadProgressCourses);
+      if (channel) channel.close();
+    };
+  }, [user, completedMap]);
+
+  useEffect(() => {
+    triggerMascotVoice(
+      "Let's look at your amazing progress and module exercises! Keep swimming forward!"
+    );
+  }, [triggerMascotVoice]);
+
+  const completedCoursesCount = useMemo(() => {
+    const fromCourses = courses.filter((course) => {
+>>>>>>> Stashed changes
       const { state } = getCourseEnrollmentInfo(enrollments, course);
       const summary = getCourseStageSummary({
         courseId: course.courseId || course.id,
@@ -380,6 +643,7 @@ const Progress = () => {
         completedMap
       });
       return state === 'COMPLETED' || summary.isCourseCompleted;
+<<<<<<< Updated upstream
     }).length
   );
 
@@ -406,12 +670,40 @@ const Progress = () => {
           completedMap,
           courseId: getCourseId(course),
           courseTitle: getCourseTitle(course),
+=======
+    }).length;
+
+    return Math.max(
+      Number(progress?.coursesCompleted || 0),
+      Object.keys(progress?.completedCourses || {}).length,
+      fromCourses
+    );
+  }, [courses, enrollments, completedMap, progress?.coursesCompleted, progress?.completedCourses]);
+
+  const courseCards = useMemo(
+    () =>
+      courseRows.map((course, courseIdx) => {
+        const courseId = getCourseId(course);
+        const courseTitle = getCourseTitle(course);
+        const moduleIds = course.moduleIds || [];
+        const theme = getSubjectTheme(course.subject, courseIdx);
+
+        const completedStages = getCourseStageProgress({
+          completedMap,
+          courseId,
+          courseTitle,
+>>>>>>> Stashed changes
           moduleIds
         });
         const stageEntries = getEarnedStageEntries({
           completedMap,
+<<<<<<< Updated upstream
           courseId: getCourseId(course),
           courseTitle: getCourseTitle(course),
+=======
+          courseId,
+          courseTitle,
+>>>>>>> Stashed changes
           moduleIds
         });
 
@@ -427,6 +719,7 @@ const Progress = () => {
             )
           : stagePercentage;
 
+<<<<<<< Updated upstream
         const completedModules = Number(backendProgress?.completedModules || 0);
         const totalModules =
           moduleIds.length || Number(backendProgress?.totalModules || 0);
@@ -437,6 +730,62 @@ const Progress = () => {
           coursePercentage,
           completedModules,
           totalModules,
+=======
+        const moduleExerciseProgress = (course.modules || []).map((mod, modIdx) => {
+          const doneExercises = collectDoneExercisesForModule({
+            moduleId: mod.moduleId,
+            moduleTitle: mod.title,
+            courseId,
+            courseTitle,
+            completedModuleExercises: progress?.completedModuleExercises,
+            recentScores: progress?.recentScores,
+            completedMap
+          });
+          const doneCount = doneExercises.length;
+          const totalCount = Math.max(Number(mod.availableExercisesCount || 0), doneCount);
+          const pct = totalCount > 0 ? Math.min(100, Math.round((doneCount / totalCount) * 100)) : 0;
+          const isStudied = Boolean(progress?.completedModules?.[String(mod.moduleId)]);
+
+          return {
+            ...mod,
+            orderNumber: modIdx + 1,
+            doneExercises,
+            doneCount,
+            totalCount,
+            percentage: pct,
+            isAllDone: doneCount > 0 && doneCount >= totalCount,
+            isStudied
+          };
+        });
+
+        const totalExercisesDone = moduleExerciseProgress.reduce(
+          (sum, mod) => sum + mod.doneCount,
+          0
+        );
+        const totalExercisesTarget = moduleExerciseProgress.reduce(
+          (sum, mod) => sum + mod.totalCount,
+          0
+        );
+        const completedModulesCount = Math.max(
+          Number(backendProgress?.completedModules || 0),
+          moduleExerciseProgress.filter((m) => m.doneCount > 0 || m.isStudied).length
+        );
+        const totalModules =
+          moduleExerciseProgress.length || Number(backendProgress?.totalModules || 0);
+
+        return {
+          ...course,
+          courseId,
+          title: courseTitle,
+          theme,
+          completedStages,
+          coursePercentage,
+          completedModules: completedModulesCount,
+          totalModules,
+          moduleExerciseProgress,
+          totalExercisesDone,
+          totalExercisesTarget,
+>>>>>>> Stashed changes
           batches: OCEAN_STAGES.map((stage) => ({
             ...stage,
             earned: completedStages.includes(stage.stageNumber),
@@ -444,6 +793,7 @@ const Progress = () => {
           }))
         };
       }),
+<<<<<<< Updated upstream
     [courseRows, completedMap]
   );
 
@@ -675,9 +1025,250 @@ const Progress = () => {
                 <span className={`badge-pill ${badge.earned ? 'unlocked' : 'pending'}`}>
                   {badge.earned ? 'Unlocked!' : 'Locked'}
                 </span>
-              </div>
-            ))}
+=======
+    [
+      courseRows,
+      completedMap,
+      progress?.completedModuleExercises,
+      progress?.recentScores,
+      progress?.completedModules
+    ]
+  );
+
+  const totalDoneExercisesAllCourses = useMemo(
+    () => courseCards.reduce((sum, c) => sum + c.totalExercisesDone, 0),
+    [courseCards]
+  );
+
+  const subjectEntries = Object.entries(progress?.subjectProgress || {});
+
+  return (
+    <div className="progress-page">
+      {/* 1. Playful Ocean Progress Header (No flow steps, no deleted stat cards) */}
+      <header className="progress-hero ocean-card">
+        <div className="progress-hero-decor" aria-hidden="true">
+          <span className="ph-dot ph-dot-1" />
+          <span className="ph-dot ph-dot-2" />
+        </div>
+
+        <div className="progress-hero-left">
+          <div className="progress-hero-orb animate-float" aria-hidden="true">
+            <AppIcon icon="twemoji:trophy" />
           </div>
+          <div className="progress-hero-copy">
+            <h2>
+              My Progress <AppIcon icon="twemoji:sparkles" />
+            </h2>
+            <p>See every module exercise you finish and collect your ocean course badges!</p>
+          </div>
+        </div>
+
+        <div className="progress-hero-pill">
+          <span className="hero-pill-icon">
+            <AppIcon icon="twemoji:graduation-cap" />
+          </span>
+          <div className="hero-pill-text">
+            <strong>{completedCoursesCount}</strong>
+            <span>{completedCoursesCount === 1 ? 'Course Done' : 'Courses Done'}</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="progress-sections">
+        {/* 2. NEW: Each Course -> Each Module Done Exercises Progress */}
+        <section className="progress-section ocean-card module-exercises-section">
+          <div className="section-heading-row">
+            <div>
+              <h3>
+                <AppIcon icon="twemoji:pencil" /> Module Exercises Progress
+              </h3>
+              <p>Track how many exercises you have completed inside each course module.</p>
+            </div>
+            <span className="section-pill">
+              <AppIcon icon="twemoji:check-mark-button" /> {totalDoneExercisesAllCourses}{' '}
+              {totalDoneExercisesAllCourses === 1 ? 'Exercise Done' : 'Exercises Done'}
+            </span>
+          </div>
+
+          {courseRowsLoading ? (
+            <div className="course-progress-empty">
+              <div className="progress-loading-orbit">
+                <AppIcon icon="twemoji:compass" />
+>>>>>>> Stashed changes
+              </div>
+              <p>Loading your module exercises...</p>
+            </div>
+          ) : courseCards.length === 0 ? (
+            <div className="course-progress-empty">
+              <div className="empty-bubble">
+                <AppIcon icon="twemoji:books" />
+              </div>
+              <p>Join a course to start completing fun module exercises!</p>
+              <button
+                type="button"
+                className="kid-pill-btn play-btn"
+                onClick={() => navigate('/courses')}
+              >
+                Explore Courses →
+              </button>
+            </div>
+          ) : (
+            <div className="course-modules-stack">
+              {courseCards.map((course) => (
+                <article
+                  key={`mod-ex-${course.courseId || course.title}`}
+                  className={`course-module-group tone-${course.theme.tone}`}
+                >
+                  <div className={`course-module-group-header tone-${course.theme.tone}`}>
+                    <div className="cmg-title-wrap">
+                      <div className={`cmg-icon tone-${course.theme.tone}`}>
+                        {course.thumbnailUrl ? (
+                          <img src={course.thumbnailUrl} alt="" />
+                        ) : (
+                          <AppIcon icon={course.image || course.theme.icon} />
+                        )}
+                      </div>
+                      <div className="cmg-title-copy">
+                        <span className="cmg-subject-tag">{course.subject || 'Course'}</span>
+                        <h4>{course.title}</h4>
+                      </div>
+                    </div>
+
+                    <div className="cmg-header-right">
+                      <span className="cmg-exercise-summary-pill">
+                        <AppIcon icon="twemoji:sparkles" />{' '}
+                        {course.totalExercisesTarget > 0
+                          ? `${course.totalExercisesDone}/${course.totalExercisesTarget} Done`
+                          : `${course.totalExercisesDone} Done`}
+                      </span>
+                      <button
+                        type="button"
+                        className="kid-pill-btn subtle-btn"
+                        onClick={() =>
+                          navigate('/modules', {
+                            state: {
+                              course: course.title,
+                              courseId: course.courseId,
+                              subject: course.subject
+                            }
+                          })
+                        }
+                      >
+                        Modules →
+                      </button>
+                    </div>
+                  </div>
+
+                  {course.moduleExerciseProgress.length === 0 ? (
+                    <div className="module-empty-row">
+                      <span>No modules added to this course yet.</span>
+                    </div>
+                  ) : (
+                    <div className="module-exercise-grid">
+                      {course.moduleExerciseProgress.map((mod) => (
+                        <div
+                          key={mod.moduleId || mod.title}
+                          className={`module-exercise-tile ${mod.isAllDone ? 'is-done' : ''}`}
+                        >
+                          <div className="module-tile-top">
+                            <div className="module-tile-id">
+                              <span className={`module-num-badge tone-${course.theme.tone}`}>
+                                {String(mod.orderNumber).padStart(2, '0')}
+                              </span>
+                              <span className="module-tile-icon" aria-hidden="true">
+                                <AppIcon icon={mod.image || 'twemoji:open-book'} />
+                              </span>
+                              <h5>{mod.title}</h5>
+                            </div>
+                            <span className={`module-count-chip ${mod.doneCount > 0 ? 'has-done' : ''}`}>
+                              {mod.totalCount > 0
+                                ? `${mod.doneCount}/${mod.totalCount}`
+                                : `${mod.doneCount} Done`}
+                            </span>
+                          </div>
+
+                          <div
+                            className="module-progress-track"
+                            role="progressbar"
+                            aria-valuenow={mod.percentage}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                          >
+                            <span
+                              className={`tone-${course.theme.tone}`}
+                              style={{ width: `${mod.percentage}%` }}
+                            />
+                          </div>
+
+                          <div className="module-tile-bottom">
+                            {mod.doneExercises.length > 0 ? (
+                              <div className="done-exercise-chips">
+                                {mod.doneExercises.slice(0, 3).map((ex) => (
+                                  <span
+                                    key={ex.key}
+                                    className="done-exercise-chip"
+                                    title={`${ex.label}: ${ex.percentage}%`}
+                                  >
+                                    <AppIcon icon={ex.icon} />
+                                    {ex.label}
+                                    <strong>{ex.percentage}%</strong>
+                                  </span>
+                                ))}
+                                {mod.doneExercises.length > 3 && (
+                                  <span className="done-exercise-more">
+                                    +{mod.doneExercises.length - 3} more
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="module-not-started-label">
+                                Ready for your first exercise!
+                              </span>
+                            )}
+
+                            <button
+                              type="button"
+                              className={`module-practice-btn tone-${course.theme.tone}`}
+                              onClick={() =>
+                                navigate('/notes', {
+                                  state: {
+                                    course: course.title,
+                                    courseId: course.courseId,
+                                    module: mod.title,
+                                    moduleId: mod.moduleId,
+                                    subject: course.subject,
+                                    focusActivities: true
+                                  }
+                                })
+                              }
+                            >
+                              {mod.doneCount > 0 ? 'Practice →' : 'Start →'}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* 3. Progress by Course (5-Stage Ocean Badges per Course) */}
+        <section className="progress-section ocean-card course-progress-section">
+          <div className="section-heading-row">
+            <div>
+              <h3>
+                <AppIcon icon="twemoji:world-map" /> Progress by Course
+              </h3>
+              <p>Clear each course&apos;s 5 ocean stages to unlock every badge!</p>
+            </div>
+            <span className="section-pill">
+              {courseCards.length} {courseCards.length === 1 ? 'Course' : 'Courses'}
+            </span>
+          </div>
+<<<<<<< Updated upstream
         </section>
 
         <section className="progress-section ocean-card">
@@ -720,6 +1311,8 @@ const Progress = () => {
               {courseCards.length} {courseCards.length === 1 ? 'course' : 'courses'}
             </span>
           </div>
+=======
+>>>>>>> Stashed changes
 
           {courseRowsLoading ? (
             <div className="course-progress-empty">
@@ -730,13 +1323,21 @@ const Progress = () => {
             </div>
           ) : courseCards.length === 0 ? (
             <div className="course-progress-empty">
+<<<<<<< Updated upstream
               <AppIcon icon="twemoji:compass" />
               <p>No active courses yet. Request enrollment from Courses to start earning batches.</p>
+=======
+              <div className="empty-bubble">
+                <AppIcon icon="twemoji:compass" />
+              </div>
+              <p>No active courses yet. Enroll in a course to start your ocean journey!</p>
+>>>>>>> Stashed changes
             </div>
           ) : (
             <div className="course-progress-list">
               {courseCards.map((course) => (
                 <article
+<<<<<<< Updated upstream
                   className="course-progress-card"
                   key={`${getCourseId(course) || 'course'}-${normalizeCourseTitle(
                     course.title
@@ -763,6 +1364,49 @@ const Progress = () => {
                     <span className="course-progress-percent">
                       {course.coursePercentage}%
                     </span>
+=======
+                  className={`course-progress-card tone-${course.theme.tone}`}
+                  key={`${course.courseId || 'course'}-${normalizeText(course.title)}`}
+                >
+                  <div className="course-progress-card-header">
+                    <div className="course-progress-title-wrap">
+                      <div className={`course-progress-icon tone-${course.theme.tone}`}>
+                        {course.thumbnailUrl ? (
+                          <img src={course.thumbnailUrl} alt="" />
+                        ) : (
+                          <AppIcon icon={course.image || course.theme.icon} />
+                        )}
+                      </div>
+                      <div>
+                        <span className="course-progress-subject-tag">
+                          {course.subject || 'General'}
+                        </span>
+                        <h4>{course.title}</h4>
+                      </div>
+                    </div>
+
+                    <div className="course-progress-right-actions">
+                      <span className="course-progress-percent">
+                        {course.coursePercentage}%
+                      </span>
+                      <button
+                        type="button"
+                        className="kid-pill-btn map-btn"
+                        onClick={() =>
+                          navigate('/activity-map', {
+                            state: {
+                              courseId: course.courseId,
+                              course: course.title,
+                              subject: course.subject,
+                              from: 'progress'
+                            }
+                          })
+                        }
+                      >
+                        <AppIcon icon="twemoji:world-map" /> Activity Map
+                      </button>
+                    </div>
+>>>>>>> Stashed changes
                   </div>
 
                   <div
@@ -772,6 +1416,7 @@ const Progress = () => {
                     <span style={{ width: `${course.coursePercentage}%` }} />
                   </div>
 
+<<<<<<< Updated upstream
                   <div className="course-progress-meta">
                     <span>
                       <AppIcon icon="twemoji:books" />{' '}
@@ -788,11 +1433,23 @@ const Progress = () => {
                   <div
                     className="course-batches-grid"
                     aria-label={`${course.title} batches`}
+=======
+                  <div
+                    className="course-batches-grid"
+                    aria-label={`${course.title} badges`}
+>>>>>>> Stashed changes
                   >
                     {course.batches.map((batch) => (
                       <div
                         className={`course-batch ${batch.earned ? 'earned' : 'locked'}`}
                         key={batch.rewardBadgeId || batch.stageNumber}
+<<<<<<< Updated upstream
+=======
+                        style={{
+                          '--stage-accent': batch.accentColor,
+                          '--stage-glow': batch.glowColor
+                        }}
+>>>>>>> Stashed changes
                       >
                         <div className="course-batch-image-wrap">
                           <img
@@ -814,7 +1471,11 @@ const Progress = () => {
                           </small>
                         </div>
                         <span className="course-batch-status">
+<<<<<<< Updated upstream
                           {batch.earned ? 'Earned' : 'Locked'}
+=======
+                          {batch.earned ? 'Earned ★' : 'Locked'}
+>>>>>>> Stashed changes
                         </span>
                       </div>
                     ))}
@@ -825,6 +1486,7 @@ const Progress = () => {
           )}
         </section>
 
+<<<<<<< Updated upstream
         <section className="progress-section glass-panel">
           <h3>
             Activity Map Scores <AppIcon icon="twemoji:memo" />
@@ -871,13 +1533,55 @@ const Progress = () => {
                           className="scored-medal-icon"
                         />
                       )}
+=======
+        {/* 4. Subject Mastery (Playful Subject Tiles) */}
+        {subjectEntries.length > 0 && (
+          <section className="progress-section ocean-card subject-mastery-section">
+            <div className="section-heading-row">
+              <div>
+                <h3>
+                  <AppIcon icon="twemoji:glowing-star" /> Subject Mastery
+                </h3>
+                <p>Watch your ocean power grow in every subject!</p>
+              </div>
+            </div>
+
+            <div className="subject-mastery-grid">
+              {subjectEntries.map(([subject, data], idx) => {
+                const theme = getSubjectTheme(subject, idx);
+                const pct = Math.round(Math.max(0, Math.min(100, Number(data?.percentage || 0))));
+                return (
+                  <div key={subject} className={`subject-mastery-card tone-${theme.tone}`}>
+                    <div className="subject-mastery-top">
+                      <span className={`subject-mastery-icon tone-${theme.tone}`}>
+                        <AppIcon icon={theme.icon} />
+                      </span>
+                      <div className="subject-mastery-info">
+                        <h4>{subject}</h4>
+                        <span className="subject-mastery-pct">{pct}%</span>
+                      </div>
+                    </div>
+                    <div className="prog-bar">
+                      <div
+                        className="fill"
+                        style={{
+                          width: `${pct}%`,
+                          background: data?.color || undefined
+                        }}
+                      />
+>>>>>>> Stashed changes
                     </div>
                   </div>
                 );
               })}
             </div>
+<<<<<<< Updated upstream
           )}
         </section>
+=======
+          </section>
+        )}
+>>>>>>> Stashed changes
       </div>
     </div>
   );

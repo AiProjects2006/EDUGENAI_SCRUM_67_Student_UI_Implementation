@@ -13,8 +13,12 @@ import {
 } from '../../../services/EnrollmentService';
 import {
   OCEAN_STAGES,
+<<<<<<< Updated upstream
   getCourseStageSummary,
   summarizeEarnedBadgesByCourseModule
+=======
+  getCourseStageSummary
+>>>>>>> Stashed changes
 } from '../activity-map/oceanStages';
 import './Dashboard.css';
 
@@ -52,7 +56,11 @@ const Dashboard = () => {
         channel = new BroadcastChannel('edugenai_channel');
         channel.onmessage = () => loadCourses();
       }
+<<<<<<< Updated upstream
     } catch (_) {}
+=======
+    } catch (_) { }
+>>>>>>> Stashed changes
 
     return () => {
       active = false;
@@ -85,6 +93,7 @@ const Dashboard = () => {
       ? approvedOrPending.slice(0, 3)
       : coursesWithEnrollment.slice(0, 3);
 
+<<<<<<< Updated upstream
   const courseBadgeGroups = summarizeEarnedBadgesByCourseModule({
     completedMap,
     courses: recentCourses
@@ -100,6 +109,8 @@ const Dashboard = () => {
       }).isCourseCompleted
     ).length
   );
+=======
+>>>>>>> Stashed changes
   const averageScore = Math.round(Number(progress.averageScore || 0));
 
   return (
@@ -159,6 +170,7 @@ const Dashboard = () => {
                               : 'Available to Enroll'}
                       </p>
                       {isApproved && (
+<<<<<<< Updated upstream
                         <>
                           <div className="progress-bar">
                             <div
@@ -177,6 +189,14 @@ const Dashboard = () => {
                             </div>
                           )}
                         </>
+=======
+                        <div className="progress-bar">
+                          <div
+                            className="progress-fill"
+                            style={{ width: `${stagePct}%` }}
+                          ></div>
+                        </div>
+>>>>>>> Stashed changes
                       )}
                     </div>
                     {isApproved ? (
@@ -230,6 +250,7 @@ const Dashboard = () => {
           </div>
         </div>
 
+<<<<<<< Updated upstream
         {/* Right Column: Activity Map Progress & Batches Only (No Coins/Stars/XP) */}
         <div className="dashboard-column right-column">
           <div className="ocean-card dashboard-summary-card">
@@ -296,6 +317,10 @@ const Dashboard = () => {
             )}
           </div>
 
+=======
+        {/* Right Column */}
+        <div className="dashboard-column right-column">
+>>>>>>> Stashed changes
           <AchievementCard badges={progress.badges || []} />
         </div>
       </div>

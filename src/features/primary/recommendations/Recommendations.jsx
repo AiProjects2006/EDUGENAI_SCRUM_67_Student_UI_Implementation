@@ -5,6 +5,7 @@ import { useProgress } from '../../../context/ProgressContext';
 import { useUser } from '../../../context/UserContext';
 import { AppIcon } from '../../../components/common/AppIcon/AppIcon';
 import { resolveStudentUserId } from '../../../services/EnrollmentService';
+<<<<<<< Updated upstream
 import { STAGE_REWARD_BADGES } from '../activity-map/oceanStages';
 import {
   DIFFICULTY_OPTIONS,
@@ -13,12 +14,18 @@ import {
   readLocalPreferences,
   recordRecommendationFeedback,
   saveStudentLearningPreference
+=======
+import {
+  fetchPersonalizedRecommendations,
+  recordRecommendationFeedback
+>>>>>>> Stashed changes
 } from '../../../services/RecommendationService';
 import './Recommendations.css';
 
 const ACTION_LABEL_MAP = {
   ENROLL: 'Explore',
   RESUME: 'Continue',
+<<<<<<< Updated upstream
   PLAY_MAP: 'Start quest',
   RETRY_MAP: 'Try again',
   GENERATE_PRACTICE: 'Practice',
@@ -35,6 +42,15 @@ const SCORE_FACTORS = [
   { key: 'aiAgentFit', label: 'AI pick', max: 15, tone: 'spark' }
 ];
 
+=======
+  PLAY_MAP: 'Start Quest',
+  RETRY_MAP: 'Try Again',
+  GENERATE_PRACTICE: 'Practice',
+  REVIEW_NOTES: 'Read Notes',
+  EARN_BADGE: 'Play Now'
+};
+
+>>>>>>> Stashed changes
 const TIER_META = {
   STARTER: { label: 'Starter', icon: 'twemoji:seedling' },
   DEVELOPING: { label: 'Explorer', icon: 'twemoji:compass' },
@@ -42,6 +58,7 @@ const TIER_META = {
   ADVANCED: { label: 'Champion', icon: 'twemoji:trophy' }
 };
 
+<<<<<<< Updated upstream
 const asList = (value) => (Array.isArray(value) ? value : []);
 
 const prettyEnum = (value, fallback = 'Adaptive') => {
@@ -73,6 +90,30 @@ const formatDuration = (value) => {
 const getItemTypeLabel = (itemType) =>
   itemType === 'AI_PRACTICE' ? 'AI Practice' : prettyEnum(itemType, 'Pick');
 
+=======
+const SUBJECT_THEMES = {
+  math: { tone: 'coral', icon: 'twemoji:abacus' },
+  mathematics: { tone: 'coral', icon: 'twemoji:abacus' },
+  science: { tone: 'mint', icon: 'twemoji:deciduous-tree' },
+  'environmental studies': { tone: 'mint', icon: 'twemoji:deciduous-tree' },
+  english: { tone: 'gold', icon: 'twemoji:open-book' },
+  ict: { tone: 'sky', icon: 'twemoji:desktop-computer' }
+};
+
+const FALLBACK_TONES = ['sky', 'coral', 'mint', 'gold', 'lavender'];
+
+const asList = (value) => (Array.isArray(value) ? value : []);
+
+const getSubjectTheme = (subject = '', fallbackIndex = 0) => {
+  const key = String(subject || '').trim().toLowerCase();
+  if (SUBJECT_THEMES[key]) return SUBJECT_THEMES[key];
+  return {
+    tone: FALLBACK_TONES[fallbackIndex % FALLBACK_TONES.length],
+    icon: 'twemoji:sparkles'
+  };
+};
+
+>>>>>>> Stashed changes
 const getItemCategoryBucket = (item) => {
   if (!item) return 'tips';
   if (item.itemType === 'COURSE') return 'courses';
@@ -80,6 +121,7 @@ const getItemCategoryBucket = (item) => {
   return 'tips';
 };
 
+<<<<<<< Updated upstream
 const isAiPickedItem = (item) =>
   Boolean(
     (Array.isArray(item?.tags) && item.tags.some((t) => /ai pick/i.test(String(t)))) ||
@@ -150,12 +192,19 @@ const RecommendationCard = ({
   isExpanded,
   isHelpful,
   onToggleDetails,
+=======
+const RecommendationCard = ({
+  item,
+  index,
+  isHelpful,
+>>>>>>> Stashed changes
   onHelpful,
   onOpen,
   onDismiss
 }) => {
   const actionLabel = ACTION_LABEL_MAP[item.actionType] || 'Open';
   const subject = item.subject || 'General';
+<<<<<<< Updated upstream
   const matchPercent = formatMatchPercent(item.priorityScore);
   const aiPick = isAiPickedItem(item);
   const isTopPick = Number(item.rank) === 1;
@@ -259,6 +308,90 @@ const RecommendationCard = ({
       </div>
 
       {isExpanded && <CardDetailsDrawer item={item} duration={duration} />}
+=======
+  const theme = getSubjectTheme(subject, index);
+  const bucket = getItemCategoryBucket(item);
+  const isTopPick = Number(item.rank) === 1;
+  const shortText =
+    item.reason ||
+    item.description ||
+    item.moduleTitle ||
+    item.courseTitle ||
+    item.courseName ||
+    '';
+
+  return (
+    <article
+      className={`reco-card tone-${theme.tone} bucket-${bucket}${isTopPick ? ' is-top-pick' : ''}`}
+    >
+      {/* Colorful Playful Card Header Strip */}
+      <div className={`reco-card-banner tone-${theme.tone}`}>
+        <div className="reco-banner-bubbles" aria-hidden="true">
+          <span className="rb rb-1" />
+          <span className="rb rb-2" />
+        </div>
+
+        <div className="reco-card-top">
+          <div className="reco-card-pills">
+            {isTopPick && (
+              <span className="reco-pill reco-top-pill">
+                <AppIcon icon="twemoji:glowing-star" aria-hidden="true" /> Top Pick
+              </span>
+            )}
+            <span className="reco-pill reco-subject-pill">
+              <AppIcon icon={theme.icon} aria-hidden="true" />
+              {subject}
+            </span>
+          </div>
+
+          <div className="reco-card-controls">
+            <button
+              type="button"
+              className={`reco-mini-circle${isHelpful ? ' is-helpful' : ''}`}
+              aria-label="Like this pick"
+              aria-pressed={isHelpful}
+              title={isHelpful ? 'Liked!' : 'Like this pick'}
+              onClick={(event) => onHelpful(event, item)}
+            >
+              <AppIcon
+                icon={isHelpful ? 'twemoji:sparkling-heart' : 'twemoji:thumbs-up'}
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              className="reco-mini-circle reco-dismiss-btn"
+              aria-label={`Hide ${item.title}`}
+              title="Hide"
+              onClick={(event) => onDismiss(event, item)}
+            >
+              <AppIcon icon="twemoji:cross-mark" />
+            </button>
+          </div>
+        </div>
+
+        <div className="reco-card-icon-bubble" aria-hidden="true">
+          <AppIcon icon={item.icon || theme.icon} />
+        </div>
+      </div>
+
+      {/* Clean Simple Card Body */}
+      <div className="reco-card-body">
+        <h3 className="reco-card-title">{item.title}</h3>
+        {shortText && <p className="reco-card-summary">{shortText}</p>}
+
+        <div className="reco-card-footer">
+          <button
+            type="button"
+            className={`reco-card-action tone-${theme.tone}`}
+            onClick={(event) => onOpen(event, item)}
+          >
+            <span>{actionLabel}</span>
+            <AppIcon icon="twemoji:rocket" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+>>>>>>> Stashed changes
     </article>
   );
 };
@@ -267,9 +400,13 @@ const RecommendationSection = ({
   title,
   icon,
   items,
+<<<<<<< Updated upstream
   expandedIds,
   helpfulIds,
   onToggleDetails,
+=======
+  helpfulIds,
+>>>>>>> Stashed changes
   onHelpful,
   onOpen,
   onDismiss
@@ -293,10 +430,15 @@ const RecommendationSection = ({
             <RecommendationCard
               key={itemKey}
               item={item}
+<<<<<<< Updated upstream
               cardId={itemKey}
               isExpanded={Boolean(expandedIds[itemKey])}
               isHelpful={Boolean(helpfulIds[item.recommendationId])}
               onToggleDetails={onToggleDetails}
+=======
+              index={index}
+              isHelpful={Boolean(helpfulIds[item.recommendationId])}
+>>>>>>> Stashed changes
               onHelpful={onHelpful}
               onOpen={onOpen}
               onDismiss={onDismiss}
@@ -312,6 +454,7 @@ const Recommendations = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { triggerMascotVoice } = useOceanAudio();
+<<<<<<< Updated upstream
   const { user, updateUser } = useUser();
   const { progress } = useProgress();
   const studentId = resolveStudentUserId(user);
@@ -377,15 +520,63 @@ const Recommendations = () => {
         forceRefresh
       });
 
+=======
+  const { user } = useUser();
+  const { progress } = useProgress();
+  const studentId = resolveStudentUserId(user);
+
+  const [bundle, setBundle] = useState(null);
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [subjectFilter, setSubjectFilter] = useState('all');
+  const [helpfulIds, setHelpfulIds] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState('');
+
+  const requestContextRef = useRef({
+    user,
+    progress,
+    routeState: location.state,
+    triggerMascotVoice
+  });
+
+  requestContextRef.current = {
+    user,
+    progress,
+    routeState: location.state,
+    triggerMascotVoice
+  };
+
+  const loadRecommendations = useCallback(async (forceRefresh = false) => {
+    const requestContext = requestContextRef.current;
+    setError('');
+    if (forceRefresh) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+
+    try {
+      const result = await fetchPersonalizedRecommendations({
+        user: requestContext.user,
+        progress: requestContext.progress,
+        routeState: requestContext.routeState || {},
+        forceRefresh
+      });
+
+>>>>>>> Stashed changes
       if (!result || typeof result !== 'object') {
         throw new Error('Empty recommendation response.');
       }
 
       setBundle(result);
+<<<<<<< Updated upstream
       if (result.preferences) {
         setLearningStyle(result.preferences.learningStyle || 'INTERACTIVE');
         setDifficultyLevel(result.preferences.difficultyLevel || 'ADAPTIVE');
       }
+=======
+>>>>>>> Stashed changes
       if (result.mascotTip) {
         requestContext.triggerMascotVoice(result.mascotTip);
       }
@@ -399,6 +590,7 @@ const Recommendations = () => {
   }, []);
 
   useEffect(() => {
+<<<<<<< Updated upstream
     const localPreferences = readLocalPreferences(user);
     setLearningStyle(localPreferences.learningStyle || 'INTERACTIVE');
     setDifficultyLevel(localPreferences.difficultyLevel || 'ADAPTIVE');
@@ -406,6 +598,11 @@ const Recommendations = () => {
     setActiveFilter('all');
     setSubjectFilter('all');
     setExpandedIds({});
+=======
+    setBundle(null);
+    setActiveFilter('all');
+    setSubjectFilter('all');
+>>>>>>> Stashed changes
     loadRecommendations(false);
   }, [studentId, loadRecommendations]);
 
@@ -456,6 +653,7 @@ const Recommendations = () => {
     [helpfulIds, user]
   );
 
+<<<<<<< Updated upstream
   const handleToggleDetails = useCallback((cardId) => {
     if (!cardId) return;
     setExpandedIds((prev) => ({
@@ -482,6 +680,8 @@ const Recommendations = () => {
     }
   };
 
+=======
+>>>>>>> Stashed changes
   const profile = bundle?.profile || {};
   const analysis = bundle?.analysis || {};
   const allRecommendations = asList(bundle?.recommendations);
@@ -541,6 +741,7 @@ const Recommendations = () => {
     [filterBySubject, rawStudyTips]
   );
 
+<<<<<<< Updated upstream
   const profileSubjects = useMemo(() => {
     const serviceStats = Object.entries(profile.subjectStats || {}).map(([subject, details]) => ({
       subject,
@@ -593,16 +794,31 @@ const Recommendations = () => {
   ).slice(0, 2);
   const tierInfo = TIER_META[analysis.performanceTier] || TIER_META.STARTER;
   const isLive = !bundle?.fallbackMode;
+=======
+  const firstName =
+    String(profile.studentName || user?.fullName || 'Explorer').trim().split(/\s+/)[0] ||
+    'Explorer';
+  const tierInfo = TIER_META[analysis.performanceTier] || TIER_META.STARTER;
+>>>>>>> Stashed changes
 
   const filterTabs = [
     {
       value: 'all',
       label: 'All',
+<<<<<<< Updated upstream
       count: rawActivities.length + rawCourses.length + rawStudyTips.length
     },
     { value: 'activities', label: 'Quests', count: rawActivities.length },
     { value: 'courses', label: 'Courses', count: rawCourses.length },
     { value: 'tips', label: 'Boosts', count: rawStudyTips.length }
+=======
+      icon: 'twemoji:sparkles',
+      count: rawActivities.length + rawCourses.length + rawStudyTips.length
+    },
+    { value: 'activities', label: 'Quests', icon: 'twemoji:world-map', count: rawActivities.length },
+    { value: 'courses', label: 'Courses', icon: 'twemoji:books', count: rawCourses.length },
+    { value: 'tips', label: 'Boosts', icon: 'twemoji:light-bulb', count: rawStudyTips.length }
+>>>>>>> Stashed changes
   ];
 
   const visibleCount =
@@ -617,10 +833,18 @@ const Recommendations = () => {
           <div className="reco-loading-orb">
             <AppIcon icon="twemoji:compass" />
           </div>
+<<<<<<< Updated upstream
           <h1>Finding your next steps...</h1>
           <div className="reco-loading-grid" aria-hidden="true">
             <span />
             <span />
+=======
+          <h1>Finding your next adventure...</h1>
+          <div className="reco-loading-grid" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+>>>>>>> Stashed changes
           </div>
         </div>
       </div>
@@ -644,7 +868,11 @@ const Recommendations = () => {
 
   return (
     <div className="recommendations-page">
+<<<<<<< Updated upstream
       {/* Compact Header + Bubbles Tip + 4 Mini Stats */}
+=======
+      {/* Compact Friendly Header + Bubbles Tip */}
+>>>>>>> Stashed changes
       <section className="reco-hero glass-panel">
         <div className="reco-hero-top">
           <div className="reco-hero-title-block">
@@ -653,6 +881,7 @@ const Recommendations = () => {
                 <AppIcon icon={tierInfo.icon} aria-hidden="true" />
                 {tierInfo.label}
               </span>
+<<<<<<< Updated upstream
               <span className="reco-status-chip">
                 <span
                   className={`reco-live-dot ${isLive ? 'is-live' : 'is-offline'}`}
@@ -660,11 +889,17 @@ const Recommendations = () => {
                 />
                 {bundle?.fallbackMode ? 'Offline mode' : bundle?.cacheHit ? 'Cached' : 'AI Live'}
               </span>
+=======
+>>>>>>> Stashed changes
               <button
                 type="button"
                 className="reco-refresh-btn"
                 onClick={() => loadRecommendations(true)}
+<<<<<<< Updated upstream
                 disabled={refreshing || savingPreferences}
+=======
+                disabled={refreshing}
+>>>>>>> Stashed changes
               >
                 <AppIcon
                   icon="twemoji:counterclockwise-arrows-button"
@@ -684,7 +919,11 @@ const Recommendations = () => {
             <p>
               {bundle?.mascotTip ||
                 analysis.insightHeadline ||
+<<<<<<< Updated upstream
                 `Try a ${prettyEnum(analysis.recommendedDifficulty, 'medium').toLowerCase()} quest next!`}
+=======
+                `Pick a fun adventure to dive into next, ${firstName}!`}
+>>>>>>> Stashed changes
             </p>
             <button
               type="button"
@@ -703,7 +942,9 @@ const Recommendations = () => {
             </button>
           </div>
         </div>
+      </section>
 
+<<<<<<< Updated upstream
         <div className="reco-metrics">
           <MetricChip icon="twemoji:direct-hit" label="Avg Score" value={`${averageScore}%`} tone="aqua" />
           <MetricChip
@@ -993,6 +1234,124 @@ const Recommendations = () => {
           )}
         </aside>
       </div>
+=======
+      {error && (
+        <div className="reco-inline-error" role="alert">
+          <AppIcon icon="twemoji:warning" /> {error}
+        </div>
+      )}
+
+      {/* Full-Width Playful Recommendations Workspace */}
+      <main className="reco-main-content">
+        <div className="reco-toolbar">
+          <div className="reco-filter-bar" role="tablist" aria-label="Recommendation filters">
+            {filterTabs.map((filter) => (
+              <button
+                key={filter.value}
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === filter.value}
+                className={activeFilter === filter.value ? 'active' : ''}
+                onClick={() => setActiveFilter(filter.value)}
+              >
+                <AppIcon icon={filter.icon} aria-hidden="true" />
+                <span>{filter.label}</span>
+                <em className="reco-tab-count">{filter.count}</em>
+              </button>
+            ))}
+          </div>
+
+          {availableSubjects.length > 1 && (
+            <div className="reco-subject-filter-row" aria-label="Filter by subject">
+              <button
+                type="button"
+                className={subjectFilter === 'all' ? 'active' : ''}
+                onClick={() => setSubjectFilter('all')}
+              >
+                All Subjects
+              </button>
+              {availableSubjects.map((subj) => (
+                <button
+                  key={subj}
+                  type="button"
+                  className={subjectFilter === subj ? 'active' : ''}
+                  onClick={() => setSubjectFilter(subj)}
+                >
+                  {subj}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {visibleCount === 0 ? (
+          <div className="reco-empty-state glass-panel">
+            <AppIcon icon="twemoji:seedling" className="reco-empty-svg" />
+            <h3>No picks in this view</h3>
+            <div className="reco-empty-actions">
+              {(activeFilter !== 'all' || subjectFilter !== 'all') && (
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    setActiveFilter('all');
+                    setSubjectFilter('all');
+                  }}
+                >
+                  Show All
+                </button>
+              )}
+              <button type="button" className="btn-primary" onClick={() => navigate('/courses')}>
+                Courses
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => navigate('/generate-activity')}
+              >
+                Practice
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="reco-sections">
+            {(activeFilter === 'all' || activeFilter === 'activities') && (
+              <RecommendationSection
+                title="Quests & AI Practice"
+                icon="twemoji:world-map"
+                items={recommendedActivities}
+                helpfulIds={helpfulIds}
+                onHelpful={handleHelpfulVote}
+                onOpen={handleOpenItem}
+                onDismiss={handleDismissItem}
+              />
+            )}
+            {(activeFilter === 'all' || activeFilter === 'courses') && (
+              <RecommendationSection
+                title="Courses"
+                icon="twemoji:books"
+                items={recommendedCourses}
+                helpfulIds={helpfulIds}
+                onHelpful={handleHelpfulVote}
+                onOpen={handleOpenItem}
+                onDismiss={handleDismissItem}
+              />
+            )}
+            {(activeFilter === 'all' || activeFilter === 'tips') && (
+              <RecommendationSection
+                title="Study Boosts"
+                icon="twemoji:light-bulb"
+                items={studyTips}
+                helpfulIds={helpfulIds}
+                onHelpful={handleHelpfulVote}
+                onOpen={handleOpenItem}
+                onDismiss={handleDismissItem}
+              />
+            )}
+          </div>
+        )}
+      </main>
+>>>>>>> Stashed changes
     </div>
   );
 };

@@ -115,6 +115,24 @@ export const AudioProvider = ({ children }) => {
     }
   };
 
+  const setVoicePreference = (enabled) => {
+    const next = Boolean(enabled);
+    setIsVoiceEnabled(next);
+    speechService.speechMuted = !next;
+    if (!next && typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+  };
+
+  const setBgmPreference = (enabled) => {
+    const next = Boolean(enabled);
+    if (next && !isBgmPlaying) {
+      startAmbientBgm();
+    } else if (!next && isBgmPlaying) {
+      stopAmbientBgm();
+    }
+  };
+
   return (
     <AudioContext.Provider value={{
       isVoiceEnabled,
@@ -124,7 +142,9 @@ export const AudioProvider = ({ children }) => {
       triggerMascotAnimation,
       triggerMascotVoice,
       toggleVoiceSystem,
-      toggleBgmSystem
+      toggleBgmSystem,
+      setVoicePreference,
+      setBgmPreference
     }}>
       {children}
     </AudioContext.Provider>

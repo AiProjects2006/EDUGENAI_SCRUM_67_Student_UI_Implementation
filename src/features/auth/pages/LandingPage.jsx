@@ -36,6 +36,47 @@ const LandingPage = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [roleModalOpen]);
 
+  // Auto-advance horizontal carousels on mobile every 3.5 seconds
+  React.useEffect(() => {
+    const carousels = Array.from(
+      document.querySelectorAll('#page-landing .landing-features-grid, #trusted-explorers .split-cards-container')
+    );
+    if (carousels.length === 0) return undefined;
+
+    const paused = new WeakSet();
+    const onTouchStart = (e) => paused.add(e.currentTarget);
+    const onTouchEnd = (e) => {
+      const target = e.currentTarget;
+      setTimeout(() => paused.delete(target), 2000);
+    };
+
+    carousels.forEach((el) => {
+      el.addEventListener('touchstart', onTouchStart, { passive: true });
+      el.addEventListener('touchend', onTouchEnd, { passive: true });
+    });
+
+    const intervalId = setInterval(() => {
+      carousels.forEach((el) => {
+        if (paused.has(el) || el.scrollWidth <= el.clientWidth + 4) return;
+        const firstCard = el.firstElementChild;
+        const step = firstCard ? firstCard.getBoundingClientRect().width + 12 : el.clientWidth * 0.8;
+        if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) {
+          el.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          el.scrollBy({ left: step, behavior: 'smooth' });
+        }
+      });
+    }, 3500);
+
+    return () => {
+      clearInterval(intervalId);
+      carousels.forEach((el) => {
+        el.removeEventListener('touchstart', onTouchStart);
+        el.removeEventListener('touchend', onTouchEnd);
+      });
+    };
+  }, []);
+
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });

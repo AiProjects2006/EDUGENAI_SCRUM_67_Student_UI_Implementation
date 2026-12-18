@@ -59,3 +59,73 @@
   font-size: 4rem;
   border-radius: 50%;
 }
+
+/* --- RESPONSIVE: TABLET (<= 1024px) --- */
+@media (max-width: 1024px) {
+  .onboarding-page {
+    padding: 1.5rem;
+  }
+
+  .onboarding-header {
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .grade-cards {
+    gap: 1.25rem;
+  }
+
+  .grade-card {
+    width: 190px;
+    height: 220px;
+  }
+}
+
+/* --- RESPONSIVE: MOBILE (<= 768px) --- */
+@media (max-width: 768px) {
+  .onboarding-page {
+    padding: 1rem;
+    justify-content: flex-start;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+  }
+
+  .onboarding-header {
+    width: 100%;
+    padding: 1.25rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .onboarding-header h2 {
+    font-size: 1.65rem;
+  }
+
+  .onboarding-header p {
+    font-size: 0.98rem;
+  }
+
+  .grade-cards {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .grade-card {
+    width: 100%;
+    height: auto;
+    min-height: 110px;
+    padding: 1.25rem;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .grade-card h3 {
+    font-size: 1.4rem;
+    margin-bottom: 0;
+  }
+
+  .grade-illustration {
+    font-size: 2.8rem;
+  }
+}

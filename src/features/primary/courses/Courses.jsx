@@ -1,8 +1,4 @@
-<<<<<<< Updated upstream
-import React, { useState, useEffect, useCallback } from 'react';
-=======
 import React, { useState, useEffect, useCallback, useRef } from 'react';
->>>>>>> Stashed changes
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useOceanAudio } from '../../../context/AudioContext';
 import { useSaved } from '../../../context/SavedContext';
@@ -14,12 +10,6 @@ import { getCourseStageSummary } from '../activity-map/oceanStages';
 import {
   fetchStudentEnrollments,
   requestCourseEnrollment,
-<<<<<<< Updated upstream
-  getCourseEnrollmentInfo
-} from '../../../services/EnrollmentService';
-import './Courses.css';
-
-=======
   getCourseEnrollmentInfo,
   resolveStudentUserId
 } from '../../../services/EnrollmentService';
@@ -81,7 +71,6 @@ const normalizeEnrollmentStatus = (rawStatus) => {
   return 'PENDING';
 };
 
->>>>>>> Stashed changes
 const getInitials = (name = '') => {
   const parts = String(name || '')
     .trim()
@@ -142,8 +131,6 @@ const Courses = () => {
   const [submittingEnroll, setSubmittingEnroll] = useState(false);
   const [toastBanner, setToastBanner] = useState(null);
 
-<<<<<<< Updated upstream
-=======
   // Temporary "Enrolled" badge state: appears right when creator approves, then disappears
   const [newlyAcceptedMap, setNewlyAcceptedMap] = useState({});
   const prevStatusRef = useRef({});
@@ -188,20 +175,12 @@ const Courses = () => {
     };
   }, []);
 
->>>>>>> Stashed changes
   const loadAll = useCallback(async () => {
     try {
       const [coursesData, enrollmentData] = await Promise.all([
         fetchPublishedCourses().catch(() => []),
         fetchStudentEnrollments(user).catch(() => [])
       ]);
-<<<<<<< Updated upstream
-      setApiUnits(Array.isArray(coursesData) ? coursesData : []);
-      setEnrollments(Array.isArray(enrollmentData) ? enrollmentData : []);
-      setApiLoaded(true);
-    } catch (_) {}
-  }, [user]);
-=======
       const nextCourses = Array.isArray(coursesData) ? coursesData : [];
       const nextEnrollments = Array.isArray(enrollmentData) ? enrollmentData : [];
 
@@ -249,7 +228,6 @@ const Courses = () => {
       // Ignore transient network errors; next poll will refresh
     }
   }, [user, triggerTemporaryEnrolledLabel]);
->>>>>>> Stashed changes
 
   useEffect(() => {
     let active = true;
@@ -279,13 +257,9 @@ const Courses = () => {
           }
         };
       }
-<<<<<<< Updated upstream
-    } catch (_) {}
-=======
     } catch {
       // BroadcastChannel unavailable
     }
->>>>>>> Stashed changes
 
     const interval = setInterval(safeLoad, 4000);
 
@@ -368,8 +342,6 @@ const Courses = () => {
         message: requestNote
       });
 
-<<<<<<< Updated upstream
-=======
       const watchKey = getCourseWatchKey(
         user,
         selectedCourseForEnroll.courseId || selectedCourseForEnroll.id,
@@ -380,7 +352,6 @@ const Courses = () => {
       writePendingWatchSet(watchSet);
       prevStatusRef.current[watchKey] = 'PENDING';
 
->>>>>>> Stashed changes
       const refreshed = await fetchStudentEnrollments(user);
       setEnrollments(refreshed);
 
@@ -474,11 +445,7 @@ const Courses = () => {
             </p>
           </div>
         ) : (
-<<<<<<< Updated upstream
-          filteredUnits.map((unit) => {
-=======
           filteredUnits.map((unit, idx) => {
->>>>>>> Stashed changes
             const { state: enrollState, record: enrollRecord } = getCourseEnrollmentInfo(
               enrollments,
               unit
@@ -496,8 +463,6 @@ const Courses = () => {
               isLocallyCompleted && enrollState === 'ACCEPTED' ? 'COMPLETED' : enrollState;
             const isApproved =
               effectiveEnrollState === 'ACCEPTED' || effectiveEnrollState === 'COMPLETED';
-<<<<<<< Updated upstream
-=======
             const cardTheme = getCardTheme(unit.subject, idx);
             const watchKey = getCourseWatchKey(user, unit.courseId || unit.id, unit.title);
             const tempEnrolledPhase = newlyAcceptedMap[watchKey];
@@ -508,46 +473,10 @@ const Courses = () => {
               effectiveEnrollState === 'COMPLETED' ||
               effectiveEnrollState === 'PENDING' ||
               effectiveEnrollState === 'REJECTED';
->>>>>>> Stashed changes
 
             return (
               <div
                 key={unit.id}
-<<<<<<< Updated upstream
-                className={`course-card glass-panel enroll-state-${effectiveEnrollState.toLowerCase()}`}
-                onMouseEnter={() => triggerMascotVoice(unit.title)}
-              >
-                {/* Top Meta Row: Subject / Grade + Enrollment Pill & Save Star */}
-                <div className="course-card-top">
-                  <div className="course-tags-group">
-                    <span className="subject-pill">{unit.subject}</span>
-                    {unit.gradeLevel && (
-                      <span className="grade-pill">{unit.gradeLevel}</span>
-                    )}
-                  </div>
-
-                  <div className="course-top-actions">
-                    {effectiveEnrollState === 'ACCEPTED' && (
-                      <span className="enrollment-status-chip chip-enrolled">
-                        ✓ Enrolled
-                      </span>
-                    )}
-                    {effectiveEnrollState === 'COMPLETED' && (
-                      <span className="enrollment-status-chip chip-completed">
-                        <AppIcon icon="twemoji:trophy" /> Completed
-                      </span>
-                    )}
-                    {effectiveEnrollState === 'PENDING' && (
-                      <span className="enrollment-status-chip chip-pending">
-                        ⏳ Pending
-                      </span>
-                    )}
-                    {effectiveEnrollState === 'REJECTED' && (
-                      <span className="enrollment-status-chip chip-rejected">
-                        Declined
-                      </span>
-                    )}
-=======
                 className={`course-card glass-panel tone-${cardTheme.tone} enroll-state-${effectiveEnrollState.toLowerCase()}`}
                 onMouseEnter={() => triggerMascotVoice(unit.title)}
               >
@@ -565,7 +494,6 @@ const Courses = () => {
                       <AppIcon icon={cardTheme.icon} />
                       {unit.subject}
                     </span>
->>>>>>> Stashed changes
 
                     <button
                       type="button"
@@ -588,45 +516,6 @@ const Courses = () => {
                       <AppIcon icon="twemoji:star" />
                     </button>
                   </div>
-<<<<<<< Updated upstream
-                </div>
-
-                {/* Course Thumbnail / Icon */}
-                <div
-                  className={`course-image ${unit.thumbnailUrl ? 'has-thumbnail' : ''}`}
-                >
-                  {unit.thumbnailUrl ? (
-                    <img src={unit.thumbnailUrl} alt={unit.title} />
-                  ) : (
-                    <AppIcon icon={unit.image} />
-                  )}
-                </div>
-
-                {/* Course Title & Description */}
-                <div className="course-body">
-                  <h3 className="course-title">{unit.title}</h3>
-                  <p className="course-description" title={unit.description}>
-                    {unit.description}
-                  </p>
-                  {isApproved && (
-                    <div className="course-stage-batches">
-                      <span className="course-stage-count">
-                        {effectiveEnrollState === 'COMPLETED'
-                          ? 'Course Completed • 5/5 Batches'
-                          : `${stageSummary.stagesCompleted}/5 Activity Map Batches`}
-                      </span>
-                      {stageSummary.earnedBadges.length > 0 && (
-                        <div className="course-mini-batches">
-                          {stageSummary.earnedBadges.map((b) => (
-                            <img
-                              key={b.badgeId || b.stageNumber}
-                              src={b.image}
-                              alt={b.rewardName}
-                              title={`${b.rewardName} Batch`}
-                            />
-                          ))}
-                        </div>
-=======
 
                   {/* Course Thumbnail / Floating Ocean Bubble Icon */}
                   {unit.thumbnailUrl ? (
@@ -673,75 +562,11 @@ const Courses = () => {
                         <span className="enrollment-status-chip chip-rejected">
                           Declined
                         </span>
->>>>>>> Stashed changes
                       )}
                     </div>
                   )}
                 </div>
 
-<<<<<<< Updated upstream
-                {/* Course Owner (Content Creator) Profile Picture & Name */}
-                <div className="course-creator-strip">
-                  <CreatorAvatar
-                    avatarUrl={unit.creatorAvatar}
-                    name={unit.creatorName}
-                    size="md"
-                  />
-                  <div className="course-creator-meta">
-                    <span className="creator-role-label">Course Creator</span>
-                    <strong className="creator-display-name">
-                      {unit.creatorName}
-                    </strong>
-                  </div>
-                </div>
-
-                {/* Action / Enrollment Section */}
-                <div className="course-card-footer">
-                  {isApproved ? (
-                    <button
-                      type="button"
-                      className="btn-primary course-action-btn"
-                      onClick={() =>
-                        navigate('/modules', {
-                          state: {
-                            course: unit.title,
-                            courseId: unit.courseId || unit.id,
-                            subject: unit.subject
-                          }
-                        })
-                      }
-                    >
-                      {effectiveEnrollState === 'COMPLETED' ? (
-                        <>
-                          <AppIcon icon="twemoji:check-mark-button" /> Review Course
-                        </>
-                      ) : (
-                        <>
-                          <AppIcon icon="twemoji:play-button" /> Start / Continue
-                        </>
-                      )}
-                    </button>
-                  ) : effectiveEnrollState === 'PENDING' ? (
-                    <div className="pending-approval-box">
-                      <button
-                        type="button"
-                        className="btn-pending-enrollment"
-                        disabled
-                      >
-                        <AppIcon icon="twemoji:hourglass-not-done" /> Pending Approval
-                      </button>
-                      <span className="pending-helper-text">
-                        Sent to {unit.creatorName} for approval
-                      </span>
-                    </div>
-                  ) : effectiveEnrollState === 'REJECTED' ? (
-                    <div className="rejected-enrollment-box">
-                      {enrollRecord?.rejectionReason && (
-                        <p className="rejection-note">
-                          Note: &ldquo;{enrollRecord.rejectionReason}&rdquo;
-                        </p>
-                      )}
-=======
                 {/* Card Content Area */}
                 <div className="course-card-content">
                   <div className="course-body">
@@ -821,30 +646,11 @@ const Courses = () => {
                         </button>
                       </div>
                     ) : (
->>>>>>> Stashed changes
                       <button
                         type="button"
                         className="btn-enroll-request"
                         onClick={() => openEnrollModal(unit)}
                       >
-<<<<<<< Updated upstream
-                        <AppIcon icon="twemoji:counterclockwise-arrows-button" /> Request Again
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn-enroll-request"
-                      onClick={() => openEnrollModal(unit)}
-                    >
-                      <AppIcon icon="twemoji:sparkles" /> Enroll Now
-                    </button>
-                  )}
-                </div>
-
-                {effectiveEnrollState === 'COMPLETED' && (
-                  <div className="completion-badge" title="Course Completed — All 5 Activity Map Batches Earned">
-=======
                         <AppIcon icon="twemoji:sparkles" /> Enroll Now
                       </button>
                     )}
@@ -853,7 +659,6 @@ const Courses = () => {
 
                 {effectiveEnrollState === 'COMPLETED' && (
                   <div className="completion-badge" title="Course Completed!">
->>>>>>> Stashed changes
                     <AppIcon icon="twemoji:trophy" />
                   </div>
                 )}
@@ -907,11 +712,7 @@ const Courses = () => {
                 <span className="creator-role-label">Request Goes To Content Creator</span>
                 <strong>{selectedCourseForEnroll.creatorName}</strong>
                 <span className="enroll-modal-subtag">
-<<<<<<< Updated upstream
-                  {selectedCourseForEnroll.subject} • {selectedCourseForEnroll.gradeLevel}
-=======
                   {selectedCourseForEnroll.subject}
->>>>>>> Stashed changes
                 </span>
               </div>
             </div>

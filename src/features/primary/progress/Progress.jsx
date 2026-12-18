@@ -11,19 +11,11 @@ import {
   getCourseEnrollmentInfo
 } from '../../../services/EnrollmentService';
 import { fetchStudentCourseProgress } from '../../../services/ProgressService';
-<<<<<<< Updated upstream
-import {
-  OCEAN_STAGES,
-  getCourseStageProgress,
-  getCourseStageSummary,
-  getOceanStageMeta
-=======
 import aiService, { getQuestionTypeMeta, normalizeActivityEnum } from '../../../services/AIService';
 import {
   OCEAN_STAGES,
   getCourseStageProgress,
   getCourseStageSummary
->>>>>>> Stashed changes
 } from '../activity-map/oceanStages';
 import './Progress.css';
 
@@ -34,9 +26,6 @@ const ACTIVE_ENROLLMENT_STATUSES = new Set([
   'COMPLETED'
 ]);
 
-<<<<<<< Updated upstream
-const normalizeCourseTitle = (value = '') => String(value || '').trim().toLowerCase();
-=======
 const SUBJECT_THEMES = {
   math: { tone: 'coral', icon: 'twemoji:abacus' },
   mathematics: { tone: 'coral', icon: 'twemoji:abacus' },
@@ -62,7 +51,6 @@ const getSubjectTheme = (subject = '', index = 0) => {
 };
 
 const normalizeText = (value = '') => String(value || '').trim().toLowerCase();
->>>>>>> Stashed changes
 
 const getCourseId = (course = {}) => course.courseId ?? course.id ?? null;
 
@@ -71,11 +59,7 @@ const getCourseTitle = (course = {}) =>
 
 const getCourseMatchIndex = (courses, candidate) => {
   const candidateId = getCourseId(candidate);
-<<<<<<< Updated upstream
-  const candidateTitle = normalizeCourseTitle(getCourseTitle(candidate));
-=======
   const candidateTitle = normalizeText(getCourseTitle(candidate));
->>>>>>> Stashed changes
 
   return courses.findIndex((course) => {
     const courseId = getCourseId(course);
@@ -88,24 +72,14 @@ const getCourseMatchIndex = (courses, candidate) => {
       String(courseId) === String(candidateId);
 
     const sameTitle =
-<<<<<<< Updated upstream
-      candidateTitle && candidateTitle === normalizeCourseTitle(getCourseTitle(course));
-=======
       candidateTitle && candidateTitle === normalizeText(getCourseTitle(course));
->>>>>>> Stashed changes
 
     return Boolean(sameId || sameTitle);
   });
 };
 
 /**
-<<<<<<< Updated upstream
- * Build the course list used by the progress page. Active enrollments are the
- * primary source; locally recorded Activity Map results keep a course visible
- * while service data is being refreshed.
-=======
  * Build the active course list for the progress page.
->>>>>>> Stashed changes
  */
 const buildCourseCandidates = ({
   enrollments = [],
@@ -160,17 +134,10 @@ const buildCourseCandidates = ({
           courseId &&
           enrollment.courseId &&
           String(courseId) === String(enrollment.courseId);
-<<<<<<< Updated upstream
-        const courseTitle = normalizeCourseTitle(getCourseTitle(course));
-        const sameTitle =
-          courseTitle &&
-          courseTitle === normalizeCourseTitle(enrollment.courseTitle);
-=======
         const courseTitle = normalizeText(getCourseTitle(course));
         const sameTitle =
           courseTitle &&
           courseTitle === normalizeText(enrollment.courseTitle);
->>>>>>> Stashed changes
 
         return Boolean(sameId || sameTitle);
       });
@@ -185,10 +152,6 @@ const buildCourseCandidates = ({
       });
     });
 
-<<<<<<< Updated upstream
-  // Keep locally completed Activity Map courses visible during service delays.
-=======
->>>>>>> Stashed changes
   Object.values(completedMap || {}).forEach((entry) => {
     if (!entry?.courseId && !entry?.courseTitle) return;
 
@@ -197,14 +160,7 @@ const buildCourseCandidates = ({
         return String(getCourseId(course)) === String(entry.courseId);
       }
 
-<<<<<<< Updated upstream
-      return (
-        normalizeCourseTitle(getCourseTitle(course)) ===
-        normalizeCourseTitle(entry.courseTitle)
-      );
-=======
       return normalizeText(getCourseTitle(course)) === normalizeText(entry.courseTitle);
->>>>>>> Stashed changes
     });
 
     addCandidate({
@@ -216,10 +172,6 @@ const buildCourseCandidates = ({
     });
   });
 
-<<<<<<< Updated upstream
-  // A profile may contain courses before the Enrollment Service responds.
-=======
->>>>>>> Stashed changes
   if (candidates.length === 0 && Array.isArray(user?.courses)) {
     user.courses.forEach((course) =>
       addCandidate({ ...course, enrollmentStatus: 'IN_PROGRESS' })
@@ -255,11 +207,7 @@ const getEarnedStageEntries = ({
 }) => {
   const targetCourseId =
     courseId === null || courseId === undefined ? '' : String(courseId);
-<<<<<<< Updated upstream
-  const targetCourseTitle = normalizeCourseTitle(courseTitle);
-=======
   const targetCourseTitle = normalizeText(courseTitle);
->>>>>>> Stashed changes
   const targetModuleIds = new Set(
     (Array.isArray(moduleIds) ? moduleIds : []).map((id) => String(id))
   );
@@ -272,11 +220,7 @@ const getEarnedStageEntries = ({
       entry.courseId === null || entry.courseId === undefined
         ? ''
         : String(entry.courseId);
-<<<<<<< Updated upstream
-    const entryCourseTitle = normalizeCourseTitle(entry.courseTitle);
-=======
     const entryCourseTitle = normalizeText(entry.courseTitle);
->>>>>>> Stashed changes
     const entryModuleId =
       entry.moduleId === null || entry.moduleId === undefined
         ? ''
@@ -322,8 +266,6 @@ const getEarnedStageEntries = ({
   return stageEntries;
 };
 
-<<<<<<< Updated upstream
-=======
 /**
  * Match a recorded exercise entry to a specific module within a course.
  */
@@ -436,7 +378,6 @@ const collectDoneExercisesForModule = ({
   return Array.from(byKey.values());
 };
 
->>>>>>> Stashed changes
 const Progress = () => {
   const navigate = useNavigate();
   const { user } = useUser();
@@ -448,22 +389,9 @@ const Progress = () => {
   const [courseRows, setCourseRows] = useState([]);
   const [courseRowsLoading, setCourseRowsLoading] = useState(true);
 
-<<<<<<< Updated upstream
-  const completedMap = progress?.completedMapActivities || {};
-  const badges = progress?.badges || [];
-  const earnedBadgesCount = badges.filter((badge) => badge.earned).length;
-
-  const completedMapEntries = Object.values(completedMap);
-  const mapStagesCleared = Math.max(
-    Number(progress?.mapActivitiesDone || 0),
-    completedMapEntries.filter(
-      (entry) => entry && (entry.passed || Number(entry.percentage || 0) >= 40)
-    ).length
-=======
   const completedMap = useMemo(
     () => progress?.completedMapActivities || {},
     [progress?.completedMapActivities]
->>>>>>> Stashed changes
   );
 
   useEffect(() => {
@@ -510,14 +438,6 @@ const Progress = () => {
                 : Promise.resolve([])
             ]);
 
-<<<<<<< Updated upstream
-            return {
-              ...course,
-              backendProgress: courseProgress,
-              moduleIds: (Array.isArray(modules) ? modules : [])
-                .map((module) => module.moduleId || module.id)
-                .filter(Boolean)
-=======
             const safeModules = Array.isArray(modules) ? modules : [];
             const moduleActivitySummary = safeModules.length > 0
               ? await aiService
@@ -542,7 +462,6 @@ const Progress = () => {
               backendProgress: courseProgress,
               modules: enrichedModules,
               moduleIds: enrichedModules.map((m) => m.moduleId).filter(Boolean)
->>>>>>> Stashed changes
             };
           })
         );
@@ -558,44 +477,6 @@ const Progress = () => {
 
     loadProgressCourses();
     window.addEventListener('focus', loadProgressCourses);
-<<<<<<< Updated upstream
-    window.addEventListener('enrollmentsUpdated', loadProgressCourses);
-
-    return () => {
-      active = false;
-      window.removeEventListener('focus', loadProgressCourses);
-      window.removeEventListener('enrollmentsUpdated', loadProgressCourses);
-    };
-  }, [user, progress?.completedMapActivities]);
-
-  useEffect(() => {
-    triggerMascotVoice(
-      "Let's look at your amazing progress and unlocked batches! Keep swimming forward!"
-    );
-  }, [triggerMascotVoice]);
-
-  const roadmapCourses = useMemo(
-    () =>
-      courses.filter((course) => {
-        const { state } = getCourseEnrollmentInfo(enrollments, course);
-        if (state === 'ACCEPTED' || state === 'COMPLETED') return true;
-
-        const summary = getCourseStageSummary({
-          courseId: course.courseId || course.id,
-          courseTitle: course.title,
-          completedMap
-        });
-
-        return summary.stagesCompleted > 0;
-      }),
-    [courses, enrollments, completedMap]
-  );
-
-  const completedCoursesCount = Math.max(
-    Number(progress?.coursesCompleted || 0),
-    Object.keys(progress?.completedCourses || {}).length,
-    roadmapCourses.filter((course) => {
-=======
     window.addEventListener('storage', loadProgressCourses);
     window.addEventListener('enrollmentsUpdated', loadProgressCourses);
 
@@ -635,7 +516,6 @@ const Progress = () => {
 
   const completedCoursesCount = useMemo(() => {
     const fromCourses = courses.filter((course) => {
->>>>>>> Stashed changes
       const { state } = getCourseEnrollmentInfo(enrollments, course);
       const summary = getCourseStageSummary({
         courseId: course.courseId || course.id,
@@ -643,34 +523,6 @@ const Progress = () => {
         completedMap
       });
       return state === 'COMPLETED' || summary.isCourseCompleted;
-<<<<<<< Updated upstream
-    }).length
-  );
-
-  const recentScores = useMemo(() => {
-    if (Array.isArray(progress?.recentScores) && progress.recentScores.length > 0) {
-      return progress.recentScores.slice(0, 8);
-    }
-
-    return completedMapEntries
-      .slice()
-      .sort(
-        (a, b) =>
-          new Date(b.completedAt || 0).getTime() -
-          new Date(a.completedAt || 0).getTime()
-      )
-      .slice(0, 8);
-  }, [progress?.recentScores, completedMap]);
-
-  const courseCards = useMemo(
-    () =>
-      courseRows.map((course) => {
-        const moduleIds = course.moduleIds || [];
-        const completedStages = getCourseStageProgress({
-          completedMap,
-          courseId: getCourseId(course),
-          courseTitle: getCourseTitle(course),
-=======
     }).length;
 
     return Math.max(
@@ -692,18 +544,12 @@ const Progress = () => {
           completedMap,
           courseId,
           courseTitle,
->>>>>>> Stashed changes
           moduleIds
         });
         const stageEntries = getEarnedStageEntries({
           completedMap,
-<<<<<<< Updated upstream
-          courseId: getCourseId(course),
-          courseTitle: getCourseTitle(course),
-=======
           courseId,
           courseTitle,
->>>>>>> Stashed changes
           moduleIds
         });
 
@@ -719,18 +565,6 @@ const Progress = () => {
             )
           : stagePercentage;
 
-<<<<<<< Updated upstream
-        const completedModules = Number(backendProgress?.completedModules || 0);
-        const totalModules =
-          moduleIds.length || Number(backendProgress?.totalModules || 0);
-
-        return {
-          ...course,
-          completedStages,
-          coursePercentage,
-          completedModules,
-          totalModules,
-=======
         const moduleExerciseProgress = (course.modules || []).map((mod, modIdx) => {
           const doneExercises = collectDoneExercisesForModule({
             moduleId: mod.moduleId,
@@ -785,7 +619,6 @@ const Progress = () => {
           moduleExerciseProgress,
           totalExercisesDone,
           totalExercisesTarget,
->>>>>>> Stashed changes
           batches: OCEAN_STAGES.map((stage) => ({
             ...stage,
             earned: completedStages.includes(stage.stageNumber),
@@ -793,239 +626,6 @@ const Progress = () => {
           }))
         };
       }),
-<<<<<<< Updated upstream
-    [courseRows, completedMap]
-  );
-
-  const earnedCourseBatchCount = courseCards.reduce(
-    (total, course) => total + course.completedStages.length,
-    0
-  );
-  const totalCourseBatchCount = courseCards.length * OCEAN_STAGES.length;
-
-  return (
-    <div className="progress-page">
-      <div className="progress-header ocean-card">
-        <h2>
-          My Progress &amp; Batches <AppIcon icon="twemoji:trophy" />
-        </h2>
-        <p>
-          Complete your module slides and exercises, then clear all 5 Activity Map stages to earn
-          every batch and complete a course!
-        </p>
-
-        <div className="completion-flow-steps">
-          <span className="flow-step">
-            <AppIcon icon="twemoji:books" /> 1. Module Exercises
-          </span>
-          <span className="flow-arrow">&rarr;</span>
-          <span className="flow-step">
-            <AppIcon icon="twemoji:world-map" /> 2. 5-Stage Activity Map
-          </span>
-          <span className="flow-arrow">&rarr;</span>
-          <span className="flow-step is-goal">
-            <AppIcon icon="twemoji:graduation-cap" /> 3. Course Completed &amp; 5 Batches
-          </span>
-        </div>
-      </div>
-
-      <div className="progress-stats-row">
-        <div className="stat-card ocean-card">
-          <AppIcon icon="twemoji:graduation-cap" className="stat-icon" />
-          <div className="stat-info">
-            <h4>Courses Completed</h4>
-            <p>{completedCoursesCount}</p>
-          </div>
-        </div>
-
-        <div className="stat-card ocean-card">
-          <AppIcon icon="twemoji:world-map" className="stat-icon" />
-          <div className="stat-info">
-            <h4>Map Stages Cleared</h4>
-            <p>{mapStagesCleared}</p>
-          </div>
-        </div>
-
-        <div className="stat-card ocean-card">
-          <AppIcon icon="twemoji:trophy" className="stat-icon" />
-          <div className="stat-info">
-            <h4>My Batches</h4>
-            <p>
-              {earnedBadgesCount} / {badges.length}
-            </p>
-            <h4>Average Score</h4>
-            <p>{Math.round(Number(progress?.averageScore || 0))}%</p>
-          </div>
-        </div>
-
-        <div className="stat-card glass-panel">
-          <div className="stat-icon">
-            <AppIcon icon="twemoji:trophy" />
-          </div>
-          <div className="stat-info">
-            <h4>Course Batches Earned</h4>
-            <p>
-              {courseRowsLoading
-                ? '—'
-                : `${earnedCourseBatchCount}/${totalCourseBatchCount}`}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="progress-sections">
-        <section className="progress-section ocean-card">
-          <h3>
-            Course Completion Roadmap <AppIcon icon="twemoji:compass" />
-          </h3>
-
-          {roadmapCourses.length === 0 ? (
-            <div className="progress-empty-box">
-              <p>
-                Enroll in a course and study its modules, then clear all 5 Activity Map stages to
-                unlock every stage batch and complete the course!
-              </p>
-              <button
-                type="button"
-                className="ocean-btn"
-                onClick={() => navigate('/courses')}
-              >
-                Browse Courses &rarr;
-              </button>
-            </div>
-          ) : (
-            <div className="course-roadmap-list">
-              {roadmapCourses.map((course) => {
-                const courseId = course.courseId || course.id;
-                const { state: enrollmentState } = getCourseEnrollmentInfo(
-                  enrollments,
-                  course
-                );
-                const summary = getCourseStageSummary({
-                  courseId,
-                  courseTitle: course.title,
-                  completedMap
-                });
-                const isCourseDone =
-                  enrollmentState === 'COMPLETED' ||
-                  summary.isCourseCompleted ||
-                  Boolean(progress?.completedCourses?.[String(courseId)]) ||
-                  Boolean(progress?.completedCourses?.[course.title]);
-                const earnedStageNumbers = new Set(
-                  summary.earnedBadges.map((badge) => badge.stageNumber)
-                );
-                const percentage = Math.round(
-                  (summary.stagesCompleted / OCEAN_STAGES.length) * 100
-                );
-
-                return (
-                  <div
-                    key={courseId || course.title}
-                    className={`course-roadmap-card ${isCourseDone ? 'is-completed' : ''}`}
-                  >
-                    <div className="course-roadmap-top">
-                      <div>
-                        <span className="course-roadmap-subject">
-                          {course.subject || 'Course'}
-                        </span>
-                        <h4>{course.title}</h4>
-                      </div>
-
-                      <div className="course-roadmap-actions">
-                        <span
-                          className={`course-roadmap-status ${isCourseDone ? 'done' : ''}`}
-                        >
-                          {isCourseDone
-                            ? 'Course Completed • 5/5 Batches'
-                            : `${summary.stagesCompleted}/5 Map Stages`}
-                        </span>
-                        <button
-                          type="button"
-                          className="ocean-btn roadmap-map-btn"
-                          onClick={() =>
-                            navigate('/activity-map', {
-                              state: {
-                                courseId,
-                                course: course.title,
-                                subject: course.subject,
-                                from: 'progress'
-                              }
-                            })
-                          }
-                        >
-                          {isCourseDone ? 'Review Map' : 'Open Activity Map'}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="course-roadmap-bar">
-                      <div
-                        className="course-roadmap-fill"
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-
-                    <div className="course-roadmap-stages">
-                      {OCEAN_STAGES.map((stage) => {
-                        const unlocked =
-                          earnedStageNumbers.has(stage.stageNumber) || isCourseDone;
-
-                        return (
-                          <div
-                            key={stage.stageKey}
-                            className={`roadmap-stage-pill ${unlocked ? 'earned' : 'locked'}`}
-                            title={`${stage.title} — ${stage.rewardName}`}
-                          >
-                            <img src={stage.image} alt={stage.rewardName} />
-                            <div>
-                              <small>Stage {stage.stageNumber}</small>
-                              <strong>{stage.rewardName}</strong>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        <section className="progress-section ocean-card">
-          <h3>
-            My Batches ({earnedBadgesCount}/{badges.length}){' '}
-            <AppIcon icon="twemoji:military-medal" />
-          </h3>
-
-          <div className="badges-grid">
-            {badges.map((badge) => (
-              <div
-                key={badge.id}
-                className={`badge-item ${badge.earned ? 'earned' : 'locked'} ${
-                  badge.tier === 'diamond' ? 'diamond' : ''
-                }`}
-                title={badge.description || badge.requirement}
-              >
-                <div className="icon">
-                  {badge.image ? (
-                    <img
-                      src={badge.image}
-                      alt={badge.title || badge.name || 'Badge'}
-                      className="badge-img"
-                    />
-                  ) : (
-                    <AppIcon icon={badge.icon || 'twemoji:trophy'} />
-                  )}
-                </div>
-                <p className="badge-title">{badge.name || badge.title}</p>
-                <span className="badge-req">
-                  {badge.description || badge.requirement}
-                </span>
-                <span className={`badge-pill ${badge.earned ? 'unlocked' : 'pending'}`}>
-                  {badge.earned ? 'Unlocked!' : 'Locked'}
-                </span>
-=======
     [
       courseRows,
       completedMap,
@@ -1094,7 +694,6 @@ const Progress = () => {
             <div className="course-progress-empty">
               <div className="progress-loading-orbit">
                 <AppIcon icon="twemoji:compass" />
->>>>>>> Stashed changes
               </div>
               <p>Loading your module exercises...</p>
             </div>
@@ -1268,51 +867,6 @@ const Progress = () => {
               {courseCards.length} {courseCards.length === 1 ? 'Course' : 'Courses'}
             </span>
           </div>
-<<<<<<< Updated upstream
-        </section>
-
-        <section className="progress-section ocean-card">
-          <h3>
-            Subject Mastery <AppIcon icon="twemoji:books" />
-          </h3>
-          <div className="subject-progress">
-            {Object.entries(progress?.subjectProgress || {}).map(([subject, data]) => (
-              <div key={subject} className="sub-prog-item">
-                <div className="prog-label">
-                  <span>{subject}</span>
-                  <span>{data.percentage}%</span>
-                </div>
-                <div className="prog-bar">
-                  <div
-                    className="fill"
-                    style={{
-                      width: `${data.percentage}%`,
-                      background: data.color
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="progress-section glass-panel course-progress-section">
-          <div className="course-progress-section-heading">
-            <div>
-              <h3>
-                Progress by Course <AppIcon icon="twemoji:books" />
-              </h3>
-              <p>
-                Each course has its own five-stage path. Earn a batch by scoring 40% or higher
-                on that stage.
-              </p>
-            </div>
-            <span className="course-count-pill">
-              {courseCards.length} {courseCards.length === 1 ? 'course' : 'courses'}
-            </span>
-          </div>
-=======
->>>>>>> Stashed changes
 
           {courseRowsLoading ? (
             <div className="course-progress-empty">
@@ -1323,48 +877,15 @@ const Progress = () => {
             </div>
           ) : courseCards.length === 0 ? (
             <div className="course-progress-empty">
-<<<<<<< Updated upstream
-              <AppIcon icon="twemoji:compass" />
-              <p>No active courses yet. Request enrollment from Courses to start earning batches.</p>
-=======
               <div className="empty-bubble">
                 <AppIcon icon="twemoji:compass" />
               </div>
               <p>No active courses yet. Enroll in a course to start your ocean journey!</p>
->>>>>>> Stashed changes
             </div>
           ) : (
             <div className="course-progress-list">
               {courseCards.map((course) => (
                 <article
-<<<<<<< Updated upstream
-                  className="course-progress-card"
-                  key={`${getCourseId(course) || 'course'}-${normalizeCourseTitle(
-                    course.title
-                  )}`}
-                >
-                  <div className="course-progress-card-header">
-                    <div className="course-progress-title-wrap">
-                      <div className="course-progress-icon">
-                        {course.thumbnailUrl ? (
-                          <img src={course.thumbnailUrl} alt="" />
-                        ) : (
-                          <AppIcon icon={course.image || 'twemoji:books'} />
-                        )}
-                      </div>
-                      <div>
-                        <span className="course-progress-eyebrow">COURSE JOURNEY</span>
-                        <h4>{course.title}</h4>
-                        <p>
-                          {course.subject || 'General'}
-                          {course.gradeLevel ? ` • ${course.gradeLevel}` : ''}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="course-progress-percent">
-                      {course.coursePercentage}%
-                    </span>
-=======
                   className={`course-progress-card tone-${course.theme.tone}`}
                   key={`${course.courseId || 'course'}-${normalizeText(course.title)}`}
                 >
@@ -1406,7 +927,6 @@ const Progress = () => {
                         <AppIcon icon="twemoji:world-map" /> Activity Map
                       </button>
                     </div>
->>>>>>> Stashed changes
                   </div>
 
                   <div
@@ -1416,40 +936,18 @@ const Progress = () => {
                     <span style={{ width: `${course.coursePercentage}%` }} />
                   </div>
 
-<<<<<<< Updated upstream
-                  <div className="course-progress-meta">
-                    <span>
-                      <AppIcon icon="twemoji:books" />{' '}
-                      {course.totalModules > 0
-                        ? `${course.completedModules}/${course.totalModules} modules`
-                        : 'Course content'}
-                    </span>
-                    <span>
-                      <AppIcon icon="twemoji:trophy" />{' '}
-                      {course.completedStages.length}/5 batches earned
-                    </span>
-                  </div>
-
-                  <div
-                    className="course-batches-grid"
-                    aria-label={`${course.title} batches`}
-=======
                   <div
                     className="course-batches-grid"
                     aria-label={`${course.title} badges`}
->>>>>>> Stashed changes
                   >
                     {course.batches.map((batch) => (
                       <div
                         className={`course-batch ${batch.earned ? 'earned' : 'locked'}`}
                         key={batch.rewardBadgeId || batch.stageNumber}
-<<<<<<< Updated upstream
-=======
                         style={{
                           '--stage-accent': batch.accentColor,
                           '--stage-glow': batch.glowColor
                         }}
->>>>>>> Stashed changes
                       >
                         <div className="course-batch-image-wrap">
                           <img
@@ -1471,11 +969,7 @@ const Progress = () => {
                           </small>
                         </div>
                         <span className="course-batch-status">
-<<<<<<< Updated upstream
-                          {batch.earned ? 'Earned' : 'Locked'}
-=======
                           {batch.earned ? 'Earned ★' : 'Locked'}
->>>>>>> Stashed changes
                         </span>
                       </div>
                     ))}
@@ -1486,54 +980,6 @@ const Progress = () => {
           )}
         </section>
 
-<<<<<<< Updated upstream
-        <section className="progress-section glass-panel">
-          <h3>
-            Activity Map Scores <AppIcon icon="twemoji:memo" />
-          </h3>
-
-          {recentScores.length === 0 ? (
-            <p className="no-scores-msg">
-              No Activity Map stages completed yet. Study your course modules and pass Stage 1
-              on the Activity Map!
-            </p>
-          ) : (
-            <div className="scored-activities-list">
-              {recentScores.map((entry, index) => {
-                const stageMeta = entry.stageNumber
-                  ? getOceanStageMeta(entry.stageNumber)
-                  : null;
-
-                return (
-                  <div
-                    key={`${entry.title || 'activity'}-${index}`}
-                    className="scored-activity-row"
-                  >
-                    <div className="scored-act-main">
-                      <strong>{entry.title || 'Activity'}</strong>
-                      <span>
-                        {entry.subject || 'General'}
-                        {entry.stageReward ? ` • ${entry.stageReward} Batch` : ''}
-                      </span>
-                    </div>
-                    <div className="scored-act-right">
-                      <span className="scored-pct-badge">
-                        {Number(entry.percentage || 0)}%
-                      </span>
-                      {stageMeta?.image ? (
-                        <img
-                          src={stageMeta.image}
-                          alt={stageMeta.rewardName}
-                          className="scored-stage-thumb"
-                          title={`${stageMeta.rewardName} Batch`}
-                        />
-                      ) : (
-                        <AppIcon
-                          icon="twemoji:trophy"
-                          className="scored-medal-icon"
-                        />
-                      )}
-=======
         {/* 4. Subject Mastery (Playful Subject Tiles) */}
         {subjectEntries.length > 0 && (
           <section className="progress-section ocean-card subject-mastery-section">
@@ -1569,19 +1015,13 @@ const Progress = () => {
                           background: data?.color || undefined
                         }}
                       />
->>>>>>> Stashed changes
                     </div>
                   </div>
                 );
               })}
             </div>
-<<<<<<< Updated upstream
-          )}
-        </section>
-=======
           </section>
         )}
->>>>>>> Stashed changes
       </div>
     </div>
   );

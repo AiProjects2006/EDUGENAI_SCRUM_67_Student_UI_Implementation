@@ -49,10 +49,7 @@ const createDefaultState = () => ({
   },
   badges: BADGE_CATALOG.map((b) => ({ ...b, earned: false, earnedAt: null })),
   completedMapActivities: {}, // { [activityId]: { activityId, moduleId, moduleTitle, courseId, courseTitle, subject, stageNumber, stageRewardId, stageReward, title, score, total, earnedMarks, totalMarks, percentage, passed, attemptCount, completedAt } }
-<<<<<<< Updated upstream
-=======
   completedModuleExercises: {}, // { [exerciseKey]: { exerciseKey, exerciseId, courseId, courseTitle, moduleId, moduleTitle, subject, activityType, title, score, total, percentage, passed, attempts, completedAt } }
->>>>>>> Stashed changes
   completedModules: {}, // { [moduleId]: true }
   completedCourses: {}, // { [courseId or courseTitle]: true } after all five course stages pass
   recentScores: [], // Most recent scored exercises for Progress view
@@ -136,13 +133,10 @@ const readStoredProgress = (storageKey) => {
         subjectProgress: { ...base.subjectProgress, ...(parsed.subjectProgress || {}) },
         badges: mergeBadges(parsed.badges, cleanedMap),
         completedMapActivities: cleanedMap,
-<<<<<<< Updated upstream
-=======
         completedModuleExercises:
           parsed.completedModuleExercises && typeof parsed.completedModuleExercises === 'object'
             ? parsed.completedModuleExercises
             : {},
->>>>>>> Stashed changes
         completedModules: parsed.completedModules || {},
         completedCourses: parsed.completedCourses || {},
         recentScores: Array.isArray(parsed.recentScores)
@@ -564,11 +558,6 @@ export const ProgressProvider = ({ children }) => {
     ({
       attemptKey,
       activityId = null,
-<<<<<<< Updated upstream
-      activityTitle = 'AI Practice Activity',
-      subjectName = 'General',
-      moduleTitle = '',
-=======
       exerciseId = null,
       activityType = '',
       activityTitle = 'AI Practice Activity',
@@ -576,7 +565,6 @@ export const ProgressProvider = ({ children }) => {
       moduleId = null,
       moduleTitle = '',
       courseId = null,
->>>>>>> Stashed changes
       courseTitle = '',
       score = 0,
       total = 0,
@@ -612,43 +600,29 @@ export const ProgressProvider = ({ children }) => {
         };
       }
 
-<<<<<<< Updated upstream
-=======
       const completedAtIso = new Date().toISOString();
->>>>>>> Stashed changes
       const nextRecentScores = [
         {
           id: attemptKey || `practice-${Date.now()}`,
           source: 'AI_PRACTICE',
           activityId,
-<<<<<<< Updated upstream
-          activityTitle,
-          moduleTitle,
-=======
           exerciseId,
           activityType,
           activityTitle,
           moduleId,
           moduleTitle,
           courseId,
->>>>>>> Stashed changes
           courseTitle,
           subject: normSubject,
           score,
           total,
           percentage: pct,
           passed: pct >= 40,
-<<<<<<< Updated upstream
-          completedAt: new Date().toISOString()
-=======
           completedAt: completedAtIso
->>>>>>> Stashed changes
         },
         ...(prev.recentScores || [])
       ].slice(0, 25);
 
-<<<<<<< Updated upstream
-=======
       const nextCompletedModuleExercises = { ...prev.completedModuleExercises };
       const modScope = moduleId
         ? `mod-${moduleId}`
@@ -680,17 +654,13 @@ export const ProgressProvider = ({ children }) => {
         completedAt: completedAtIso
       };
 
->>>>>>> Stashed changes
       const nextState = {
         ...prev,
         activitiesDone: prev.activitiesDone + 1,
         practiceActivitiesDone: (prev.practiceActivitiesDone || 0) + 1,
         subjectProgress: nextSubjectProgress,
         badges: mergeBadges(prev.badges, prev.completedMapActivities),
-<<<<<<< Updated upstream
-=======
         completedModuleExercises: nextCompletedModuleExercises,
->>>>>>> Stashed changes
         recentScores: nextRecentScores,
         recordedAttemptKeys: attemptKey
           ? [...(prev.recordedAttemptKeys || []).slice(-40), attemptKey]

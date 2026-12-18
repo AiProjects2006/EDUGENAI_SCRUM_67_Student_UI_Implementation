@@ -1,11 +1,8 @@
 const GATEWAY_URL = import.meta.env.VITE_GATEWAY_URL || 'http://localhost:8087';
 const ACTIVITY_SERVICE_URL = import.meta.env.VITE_ACTIVITY_SERVICE_URL || 'http://localhost:8083';
 const PROGRESS_SERVICE_URL = import.meta.env.VITE_PROGRESS_SERVICE_URL || 'http://localhost:8088';
-<<<<<<< Updated upstream
-=======
 const SETTINGS_SERVICE_URL = import.meta.env.VITE_SETTINGS_SERVICE_URL || 'http://localhost:8089';
 const NOTIFICATION_SERVICE_URL = import.meta.env.VITE_NOTIFICATION_SERVICE_URL || 'http://localhost:8093';
->>>>>>> Stashed changes
 const ANSWER_ANALYSIS_SERVICE_URL =
   import.meta.env.VITE_ANSWER_ANALYSIS_SERVICE_URL || 'http://localhost:8091';
 
@@ -34,15 +31,12 @@ const resolveDirectFallbackUrl = (path) => {
   if (path.startsWith('/api/v1/progress')) {
     return `${PROGRESS_SERVICE_URL}${path}`;
   }
-<<<<<<< Updated upstream
-=======
   if (path.startsWith('/api/settings') || path.startsWith('/api/v1/settings')) {
     return `${SETTINGS_SERVICE_URL}${path}`;
   }
   if (path.startsWith('/api/notifications') || path.startsWith('/api/v1/notifications')) {
     return `${NOTIFICATION_SERVICE_URL}${path}`;
   }
->>>>>>> Stashed changes
   if (path.startsWith('/api/answer-analysis') || path.startsWith('/api/v1/answer-analysis')) {
     return `${ANSWER_ANALYSIS_SERVICE_URL}${path}`;
   }

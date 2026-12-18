@@ -40,11 +40,6 @@ const GenerateActivityScore = () => {
       recordPracticeResult({
         attemptKey: location.state.attemptKey,
         activityId: location.state?.generatedActivity?.activityId || null,
-<<<<<<< Updated upstream
-        activityTitle: `${moduleTopic} (${location.state?.type || 'AI Practice'})`,
-        subjectName: courseSubject,
-        moduleTitle: moduleTopic,
-=======
         exerciseId: location.state?.generatedActivity?.id || null,
         activityType:
           location.state?.generatedActivity?.activityType || location.state?.type || 'Practice',
@@ -53,7 +48,6 @@ const GenerateActivityScore = () => {
         moduleId: location.state?.moduleId ?? null,
         moduleTitle: moduleTopic,
         courseId: location.state?.courseId ?? null,
->>>>>>> Stashed changes
         courseTitle,
         score,
         total,

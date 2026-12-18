@@ -10,8 +10,6 @@ import {
   fetchStudentLearningPreference,
   saveStudentLearningPreference
 } from '../../../services/RecommendationService';
-<<<<<<< Updated upstream
-=======
 import {
   fetchStudentNotifications,
   markAllStudentNotificationsRead,
@@ -21,7 +19,6 @@ import {
   fetchStudentSettings,
   saveStudentSettings
 } from '../../../services/SettingsService';
->>>>>>> Stashed changes
 import './TopNavigation.css';
 
 const TopNavigation = () => {
@@ -32,10 +29,7 @@ const TopNavigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, updateUser } = useUser();
-<<<<<<< Updated upstream
-=======
   const audio = useOceanAudio();
->>>>>>> Stashed changes
   const navRightRef = useRef(null);
 
   const [activeNotifications, setActiveNotifications] = useState([]);
@@ -116,32 +110,6 @@ const TopNavigation = () => {
     }
   };
 
-<<<<<<< Updated upstream
-  const [activeNotifications, setActiveNotifications] = useState([
-    { id: 1, type: 'learning', icon: 'twemoji:brain', title: 'Time for Math!', message: "Bubbles says let's do a quest!", time: 'Just now', actionText: "Let's Go!", actionPath: '/courses' },
-    { id: 2, type: 'subscription', icon: 'twemoji:locked-with-key', title: 'Unlock More Ocean', message: 'Ask your parents to renew your Ocean Pass.', time: '1 day ago', actionText: "View Profile", actionPath: 'profile' }
-  ]);
-
-  const [alerts, setAlerts] = useState({ 
-    missions: user.missionRemindersEnabled ?? true 
-  });
-  const [prefStyle, setPrefStyle] = useState(user.learningStyle || 'INTERACTIVE');
-  const [prefDifficulty, setPrefDifficulty] = useState(user.difficultyLevel || 'ADAPTIVE');
-
-  useEffect(() => {
-    if (settingsOpen) {
-      setAlerts({
-        missions: user.missionRemindersEnabled ?? true
-      });
-      fetchStudentLearningPreference(user)
-        .then((pref) => {
-          if (pref?.learningStyle) setPrefStyle(pref.learningStyle);
-          if (pref?.difficultyLevel) setPrefDifficulty(pref.difficultyLevel);
-        })
-        .catch(() => {});
-    }
-  }, [settingsOpen, user.missionRemindersEnabled, user]);
-=======
   useEffect(() => {
     if (!settingsOpen) return;
     setSettingsDraft({
@@ -224,7 +192,6 @@ const TopNavigation = () => {
       setSavingSettings(false);
     }
   };
->>>>>>> Stashed changes
 
   return (
     <>
@@ -413,15 +380,9 @@ const TopNavigation = () => {
                   </li>
                   <li className="logout" onClick={() => {
                     sessionStorage.clear();
-<<<<<<< Updated upstream
-                    localStorage.removeItem('ocean_progress'); 
-                    navigate('/login'); 
-                    setProfileOpen(false); 
-=======
                     localStorage.removeItem('ocean_progress');
                     navigate('/login');
                     setProfileOpen(false);
->>>>>>> Stashed changes
                   }}>Logout</li>
                 </ul>
               </div>
@@ -522,14 +483,9 @@ const TopNavigation = () => {
               </div>
             </div>
 
-<<<<<<< Updated upstream
-            <div className="settings-section" style={{ marginBottom: '25px' }}>
-              <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}><AppIcon icon="twemoji:bell" /> Mascot Alerts</h3>
-=======
             <div className="settings-section" style={{ marginBottom: '22px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <h3 style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}><AppIcon icon="twemoji:bell" /> Sound &amp; Alerts</h3>
 
->>>>>>> Stashed changes
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(255,255,255,0.1)', padding: '10px 15px', borderRadius: '10px' }}>
                 <span style={{ fontWeight: 'bold' }}>Voice Guidance</span>
                 <span
@@ -561,29 +517,11 @@ const TopNavigation = () => {
               </div>
             </div>
 
-<<<<<<< Updated upstream
-            <button 
-              className="btn-primary" 
-              style={{ width: '100%' }} 
-              onClick={async () => {
-                await saveStudentLearningPreference(user, {
-                  learningStyle: prefStyle,
-                  difficultyLevel: prefDifficulty
-                });
-                updateUser({
-                  missionRemindersEnabled: alerts.missions,
-                  learningStyle: prefStyle,
-                  difficultyLevel: prefDifficulty
-                });
-                setSettingsOpen(false);
-              }}
-=======
             <button
               className="btn-primary"
               style={{ width: '100%' }}
               disabled={savingSettings}
               onClick={handleSaveSettings}
->>>>>>> Stashed changes
             >
               {savingSettings ? 'Saving...' : 'Save Changes'}
             </button>

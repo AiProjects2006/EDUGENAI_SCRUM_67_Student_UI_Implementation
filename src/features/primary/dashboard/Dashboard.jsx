@@ -13,12 +13,7 @@ import {
 } from '../../../services/EnrollmentService';
 import {
   OCEAN_STAGES,
-<<<<<<< Updated upstream
-  getCourseStageSummary,
-  summarizeEarnedBadgesByCourseModule
-=======
   getCourseStageSummary
->>>>>>> Stashed changes
 } from '../activity-map/oceanStages';
 import './Dashboard.css';
 
@@ -56,11 +51,7 @@ const Dashboard = () => {
         channel = new BroadcastChannel('edugenai_channel');
         channel.onmessage = () => loadCourses();
       }
-<<<<<<< Updated upstream
-    } catch (_) {}
-=======
     } catch (_) { }
->>>>>>> Stashed changes
 
     return () => {
       active = false;
@@ -93,24 +84,6 @@ const Dashboard = () => {
       ? approvedOrPending.slice(0, 3)
       : coursesWithEnrollment.slice(0, 3);
 
-<<<<<<< Updated upstream
-  const courseBadgeGroups = summarizeEarnedBadgesByCourseModule({
-    completedMap,
-    courses: recentCourses
-  });
-  const completedCoursesCount = Math.max(
-    Number(progress.coursesCompleted || 0),
-    Object.keys(progress.completedCourses || {}).length,
-    recentCourses.filter((c) =>
-      getCourseStageSummary({
-        completedMap,
-        courseId: c.courseId || c.id,
-        courseTitle: c.title
-      }).isCourseCompleted
-    ).length
-  );
-=======
->>>>>>> Stashed changes
   const averageScore = Math.round(Number(progress.averageScore || 0));
 
   return (
@@ -170,33 +143,12 @@ const Dashboard = () => {
                               : 'Available to Enroll'}
                       </p>
                       {isApproved && (
-<<<<<<< Updated upstream
-                        <>
-                          <div className="progress-bar">
-                            <div
-                              className="progress-fill"
-                              style={{ width: `${stagePct}%` }}
-                            ></div>
-                          </div>
-                          {stageSummary.earnedBadges.length > 0 && (
-                            <div className="course-earned-mini-badges">
-                              {stageSummary.earnedBadges.map((b) => (
-                                <span key={b.badgeId} className="course-mini-batch" title={b.badgeName}>
-                                  <img src={b.image} alt={b.badgeName} />
-                                  {b.badgeName}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </>
-=======
                         <div className="progress-bar">
                           <div
                             className="progress-fill"
                             style={{ width: `${stagePct}%` }}
                           ></div>
                         </div>
->>>>>>> Stashed changes
                       )}
                     </div>
                     {isApproved ? (
@@ -250,77 +202,8 @@ const Dashboard = () => {
           </div>
         </div>
 
-<<<<<<< Updated upstream
-        {/* Right Column: Activity Map Progress & Batches Only (No Coins/Stars/XP) */}
-        <div className="dashboard-column right-column">
-          <div className="ocean-card dashboard-summary-card">
-            <div className="card-header">
-              <h3><AppIcon icon="twemoji:trophy" /> Learning Progress</h3>
-              <button
-                type="button"
-                className="badge-view-all-btn"
-                onClick={() => navigate('/progress')}
-              >
-                Full Progress →
-              </button>
-            </div>
-            <div className="stats-row">
-              <div className="stat-card glass-panel">
-                <span className="icon"><AppIcon icon="twemoji:graduation-cap" /></span>
-                <div className="stat-info">
-                  <h4>Courses Done</h4>
-                  <p>{completedCoursesCount}</p>
-                </div>
-              </div>
-              <div className="stat-card glass-panel">
-                <span className="icon"><AppIcon icon="twemoji:world-map" /></span>
-                <div className="stat-info">
-                  <h4>Stages Cleared</h4>
-                  <p>{progress.mapActivitiesDone || 0}</p>
-                </div>
-              </div>
-              <div className="stat-card glass-panel">
-                <span className="icon"><AppIcon icon="twemoji:direct-hit" /></span>
-                <div className="stat-info">
-                  <h4>Avg Score</h4>
-                  <p>{averageScore}%</p>
-                </div>
-              </div>
-            </div>
-
-            {courseBadgeGroups.length > 0 && (
-              <div className="dashboard-course-batches">
-                <span className="dashboard-sub-kicker">COMPLETED COURSE &amp; MODULE BATCHES</span>
-                <div className="dashboard-batch-groups">
-                  {courseBadgeGroups.slice(0, 3).map((group) => (
-                    <div key={group.key} className="dashboard-batch-group-row">
-                      <div className="dashboard-batch-group-label">
-                        <strong>{group.courseTitle || group.moduleTitle}</strong>
-                        {group.courseTitle && group.moduleTitle !== group.courseTitle && (
-                          <small>{group.moduleTitle}</small>
-                        )}
-                      </div>
-                      <div className="dashboard-batch-group-icons">
-                        {group.badges.map((b) => (
-                          <img
-                            key={b.badgeId}
-                            src={b.image}
-                            alt={b.badgeName}
-                            title={`Stage ${b.stageNumber}: ${b.badgeName}`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-=======
         {/* Right Column */}
         <div className="dashboard-column right-column">
->>>>>>> Stashed changes
           <AchievementCard badges={progress.badges || []} />
         </div>
       </div>

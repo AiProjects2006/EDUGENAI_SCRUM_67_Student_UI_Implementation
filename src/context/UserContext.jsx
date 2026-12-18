@@ -1,7 +1,3 @@
-<<<<<<< Updated upstream
-import React, { createContext, useState, useContext, useEffect } from 'react';
-import { getCurrentStudentUser } from '../services/AuthService';
-=======
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { getCurrentStudentUser } from '../services/AuthService';
 import {
@@ -9,7 +5,6 @@ import {
   readLocalStudentSettings,
   saveStudentSettings
 } from '../services/SettingsService';
->>>>>>> Stashed changes
 
 const UserContext = createContext();
 
@@ -22,19 +17,6 @@ const SETTINGS_KEYS = [
 ];
 
 export const UserProvider = ({ children }) => {
-<<<<<<< Updated upstream
-  const [user, setUser] = useState({
-    fullName: 'Alex Explorer',
-    grade: 'Grade 4',
-    email: 'alex.explorer@school.edu',
-    password: 'password123',
-    phone: '(+1) 234 567 890',
-    avatar: 'twemoji:boy',
-    theme: 'daytime',
-    voiceGuidanceEnabled: true,
-    ambientMusicEnabled: true,
-    missionRemindersEnabled: true
-=======
   const [user, setUser] = useState(() => {
     const stored = getCurrentStudentUser() || {};
     const localSettings = readLocalStudentSettings(stored);
@@ -51,7 +33,6 @@ export const UserProvider = ({ children }) => {
       ambientMusicEnabled: localSettings.ambientMusicEnabled ?? true,
       missionRemindersEnabled: localSettings.missionRemindersEnabled ?? true
     };
->>>>>>> Stashed changes
   });
 
   useEffect(() => {
@@ -62,27 +43,6 @@ export const UserProvider = ({ children }) => {
     }
   }, [user.theme]);
 
-<<<<<<< Updated upstream
-  useEffect(() => {
-    const syncFromStorage = () => {
-      const saved = getCurrentStudentUser();
-      if (!saved) return;
-      setUser((prev) => ({
-        ...prev,
-        ...saved,
-        grade: saved.grade || prev.grade || 'Grade 4',
-        avatar: saved.avatar || prev.avatar || 'twemoji:boy',
-        theme: saved.theme || prev.theme || 'daytime'
-      }));
-    };
-    window.addEventListener('storage', syncFromStorage);
-    return () => window.removeEventListener('storage', syncFromStorage);
-  }, []);
-
-  const updateUser = (newData) => {
-    setUser((prev) => ({ ...prev, ...newData }));
-  };
-=======
   // Hydrate persisted student settings from Settings Service (:8089 via API Gateway :8087)
   useEffect(() => {
     let active = true;
@@ -142,7 +102,6 @@ export const UserProvider = ({ children }) => {
       return next;
     });
   }, []);
->>>>>>> Stashed changes
 
   return (
     <UserContext.Provider value={{ user, updateUser }}>

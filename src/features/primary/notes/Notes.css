@@ -10,7 +10,26 @@
   margin-bottom: 2rem;
 }
 
+.notes-header .header-content {
+  margin-bottom: 0;
+  padding: 0 240px 0 64px;
+  min-height: 48px;
+}
+
+.notes-header .back-btn {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.notes-header .back-btn:hover {
+  transform: translateY(-50%) scale(1.12);
+}
+
 .notes-actions {
+  position: absolute;
+  right: 0;
   display: flex;
   gap: 1rem;
 }
@@ -115,7 +134,7 @@
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #fde68a;
+  color: var(--golden-yellow);
   font-weight: 700;
   margin-bottom: 0.25rem;
 }
@@ -235,7 +254,7 @@
 
 .module-diff-badge.diff-medium {
   background: rgba(245, 158, 11, 0.28);
-  color: #fde68a;
+  color: var(--golden-yellow);
 }
 
 .module-diff-badge.diff-hard {
@@ -270,7 +289,7 @@
 .module-qcount-label {
   font-size: 0.84rem;
   font-weight: 700;
-  color: #fde68a;
+  color: var(--golden-yellow);
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -315,6 +334,116 @@
 .module-activities-section .btn-clear-ai {
   padding: 0.58rem 1.1rem;
   font-size: 0.88rem;
+}
+
+@media (max-width: 768px) {
+  .notes-page {
+    padding: 0 0 1.5rem;
+  }
+
+  .notes-header {
+    padding: 1rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .notes-header .header-content {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    padding: 0;
+    margin-bottom: 0;
+    min-height: auto;
+  }
+
+  .notes-header .back-btn {
+    top: 0;
+    transform: none;
+  }
+
+  .notes-header .back-btn:hover {
+    transform: scale(1.1);
+  }
+
+  .notes-header .header-content > div:first-of-type {
+    padding-left: 46px;
+    min-height: 38px;
+    justify-content: space-between;
+  }
+
+  .notes-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .notes-actions {
+    position: static;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+
+  .action-btn {
+    padding: 9px 10px;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .notes-content {
+    padding: 1.25rem;
+    min-height: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .slide-image {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .slide-viewer h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .slide-viewer p {
+    font-size: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .fun-fact {
+    padding: 1rem;
+    font-size: 0.92rem;
+  }
+
+  .slide-navigation {
+    gap: 0.5rem;
+    padding-top: 1.25rem;
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+  }
+
+  .slide-navigation .btn-secondary {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+
+  .module-activities-section {
+    padding: 1.25rem;
+  }
+
+  .notes-footer {
+    flex-direction: column;
+    gap: 12px !important;
+  }
+
+  .huge-btn {
+    width: 100%;
+    font-size: 1.1rem;
+    padding: 13px 18px;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 480px) {

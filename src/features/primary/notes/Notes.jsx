@@ -32,18 +32,6 @@ const createDefaultGeometrySlides = (moduleTitle = 'Geometry Basics') => [
   }
 ];
 
-const QUICK_QUESTION_TYPES = [
-  { label: 'Multiple Choice Questions (MCQ)', enum: 'MCQ' },
-  { label: 'True/False', enum: 'TRUE_FALSE' },
-  { label: 'Fill in the Blanks', enum: 'FILL_BLANK' },
-  { label: 'Match the Following', enum: 'MATCHING' },
-  { label: 'Sorting', enum: 'SORTING' },
-  { label: 'Drag and Drop', enum: 'DRAG_DROP' },
-  { label: 'Hotspot Activity', enum: 'HOTSPOT' },
-  { label: 'Application-Based Questions', enum: 'APPLICATION_BASED' },
-  { label: 'Problem Solving Exercise', enum: 'PROBLEM_SOLVING' }
-];
-
 const Notes = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -356,7 +344,7 @@ const Notes = () => {
             </button>
           </div>
 
-          <div className="notes-actions" style={{ position: 'absolute', right: 0 }}>
+          <div className="notes-actions">
             <button
               className={`action-btn voice-reading ${isReading ? 'reading' : ''}`}
               onClick={handleReadAloud}
@@ -599,38 +587,11 @@ const Notes = () => {
         ) : (
           <div className="module-activities-empty">
             <p>
-              No activities generated yet for <strong>{moduleTitle}</strong>. Choose a question type below to generate Multi-Agent AI questions directly inside this Course & Module!
+              No activities completed yet for <strong>{moduleTitle}</strong>. Click <strong>Generate New Question Type</strong> above to create AI activities for this module!
             </p>
-            <div className="quick-qtype-launchers">
-              {QUICK_QUESTION_TYPES.map((qt) => {
-                const meta = getQuestionTypeMeta(qt.enum);
-                return (
-                  <button
-                    key={qt.enum}
-                    type="button"
-                    className="quick-qtype-btn"
-                    style={{ borderColor: meta.color }}
-                    onClick={() => handleOpenGenerator(qt.label)}
-                  >
-                    <AppIcon icon={meta.icon} /> {meta.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
           </div>
         )}
       </section>
-
-      <div className="notes-footer" style={{ display: 'flex', justifyContent: 'center' }}>
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => navigate('/modules', { state: { course: courseTitle, courseId, subject: courseSubject } })}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-        >
-          <AppIcon icon="twemoji:books" /> Back to Course Modules
-        </button>
-      </div>
     </div>
   );
 };

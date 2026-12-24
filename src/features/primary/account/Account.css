@@ -189,4 +189,42 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* --- RESPONSIVE: MOBILE (<= 768px) --- */
+@media (max-width: 768px) {
+  .account-page {
+    padding: 0 0 1.5rem;
+    min-height: auto;
+  }
+
+  .account-card {
+    padding: 1.35rem 1.15rem;
+    border-radius: 18px;
+    gap: 1.1rem;
+  }
+
+  .account-title {
+    font-size: 1.25rem;
+  }
+
+  .avatar-large {
+    width: 82px;
+    height: 82px;
+    font-size: 3rem;
+  }
+
+  .account-form {
+    gap: 0.9rem;
+  }
+
+  .account-form .input-group {
+    margin-bottom: 0.5rem;
+  }
+
+  .account-form .input-group input {
+    padding: 11px 13px;
+    font-size: 0.95rem;
+    border-radius: 14px;
+  }
+}
+
 

@@ -143,13 +143,13 @@
 /* --- RESPONSIVE: MOBILE (<= 768px) --- */
 @media (max-width: 768px) {
   .bubbles-mascot-container {
-    bottom: 82px; /* Sit cleanly above fixed bottom nav bar */
+    bottom: 86px; /* Sit cleanly above floating bottom dock */
     right: 12px;
   }
 
   .octopus-body-img {
-    width: 76px;
-    height: 76px;
+    width: 68px;
+    height: 68px;
   }
 
   .speech-bubble {

@@ -174,7 +174,7 @@
   .ocean-main-content {
     padding: 1rem;
     padding-top: 76px;
-    padding-bottom: 104px; /* Clear fixed bottom nav bar */
+    padding-bottom: 108px; /* Clear floating pill bottom dock */
   }
 
   .global-audio-controller {

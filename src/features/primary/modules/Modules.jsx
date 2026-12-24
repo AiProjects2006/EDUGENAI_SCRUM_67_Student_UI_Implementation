@@ -208,20 +208,25 @@ const Modules = () => {
 
                       <button
                         type="button"
-                        className={`module-bookmark-btn ${isSaved(`module-${modId}`, 'Modules') ? 'saved' : ''}`}
+                        className={`gamified-star-btn ${isSaved(`module-${modId}`, 'Modules') ? 'saved' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           const saveId = `module-${modId}`;
                           if (isSaved(saveId, 'Modules')) {
                             removeItem(saveId, 'Modules');
                           } else {
-                            saveItem({ id: saveId, type: 'Modules', title: module.title, icon: module.image });
+                            saveItem({
+                              id: saveId,
+                              type: 'Modules',
+                              title: `${courseTitle} - ${module.title}`,
+                              icon: module.image
+                            });
                           }
                         }}
-                        title={isSaved(`module-${modId}`, 'Modules') ? 'Remove Bookmark' : 'Bookmark Module'}
-                        aria-label="Bookmark Module"
+                        title={isSaved(`module-${modId}`, 'Modules') ? 'Remove from Saved' : 'Save Module'}
+                        aria-label="Save Module"
                       >
-                        <AppIcon icon="twemoji:bookmark" />
+                        <AppIcon icon="twemoji:star" />
                       </button>
                     </div>
 

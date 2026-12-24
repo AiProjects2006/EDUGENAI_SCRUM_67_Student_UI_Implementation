@@ -295,7 +295,15 @@
 
 @media (max-width: 900px) {
   .dashboard-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-column,
+  .ocean-card {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .subject-bubbles-container {
@@ -506,8 +514,127 @@
   border: 1.5px solid #ffd166;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 768px) {
+  .dashboard-page {
+    padding: 0 0 1rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .dashboard-grid,
+  .dashboard-column,
+  .ocean-card,
+  .batches-card {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .welcome-banner {
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .welcome-content h2 {
+    font-size: 1.65rem;
+  }
+
+  .welcome-content p {
+    font-size: 0.95rem;
+  }
+
+  .dashboard-grid,
+  .dashboard-column {
+    gap: 1.25rem;
+  }
+
+  .ocean-card {
+    padding: 1.25rem;
+  }
+
+  .ocean-card h3 {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .continue-content {
+    flex-wrap: wrap;
+    padding: 1rem;
+    gap: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .course-icon {
+    width: 52px;
+    height: 52px;
+    font-size: 1.8rem;
+  }
+
+  .course-details h4 {
+    font-size: 1.12rem;
+  }
+
+  .continue-content .btn-primary {
+    width: 100%;
+  }
+
   .stats-row {
     flex-direction: column;
+  }
+
+  /* Compact horizontal list rows for Subjects on mobile */
+  .subject-bubbles-container {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .subject-bubble {
+    aspect-ratio: auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 1rem;
+    padding: 0.9rem 1.15rem;
+    border-radius: 18px;
+  }
+
+  .subject-icon {
+    font-size: 2rem;
+    margin-bottom: 0;
+  }
+
+  .subject-bubble h4 {
+    font-size: 1.05rem;
+  }
+
+  /* Horizontal swipeable carousel for 5-Stage Batches */
+  .batch-journey {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 0.75rem;
+    padding: 4px 2px 8px;
+    scrollbar-width: none;
+  }
+
+  .batch-journey::-webkit-scrollbar {
+    display: none;
+  }
+
+  .batch-stage-card {
+    flex: 0 0 132px;
+    scroll-snap-align: start;
+    min-height: 10.5rem;
+  }
+
+  .dashboard-batch-group-row {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

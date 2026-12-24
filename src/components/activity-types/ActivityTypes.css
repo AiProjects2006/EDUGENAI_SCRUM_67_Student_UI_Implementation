@@ -316,3 +316,69 @@
   font-family: inherit;
   padding: 1rem;
 }
+
+
+/* --- RESPONSIVE: MOBILE (<= 768px) --- */
+@media (max-width: 768px) {
+  .activity-question {
+    font-size: 1.15rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .mcq-options-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .mcq-option {
+    padding: 1rem;
+    font-size: 1rem;
+  }
+
+  .tf-options-container {
+    gap: 0.85rem;
+  }
+
+  .tf-card {
+    flex: 1;
+    min-width: 0;
+    padding: 1.25rem 0.75rem;
+    font-size: 1.15rem;
+  }
+
+  .blank-input {
+    width: 120px;
+    font-size: 1rem;
+    padding: 0.4rem 0.65rem;
+  }
+
+  .large-text-input {
+    width: 100%;
+    font-size: 1rem;
+  }
+
+  .categories-grid {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .sort-category {
+    min-height: 150px;
+    padding: 1rem;
+  }
+
+  .order-list {
+    width: 100%;
+  }
+
+  .essay-passage,
+  .essay-question,
+  .essay-input {
+    padding: 1rem;
+  }
+
+  .essay-passage p,
+  .essay-question p {
+    font-size: 1rem;
+  }
+}

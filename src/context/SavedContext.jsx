@@ -24,7 +24,7 @@ export const SavedProvider = ({ children }) => {
   const saveItem = (item) => {
     setSavedItems((prev) => {
       // Prevent duplicates
-      if (prev.find(i => i.id === item.id && i.type === item.type)) {
+      if (prev.find(i => String(i.id) === String(item.id) && i.type === item.type)) {
         return prev;
       }
       return [...prev, { ...item, time: 'Saved just now', timestamp: Date.now() }];
@@ -32,11 +32,11 @@ export const SavedProvider = ({ children }) => {
   };
 
   const removeItem = (id, type) => {
-    setSavedItems((prev) => prev.filter(item => !(item.id === id && item.type === type)));
+    setSavedItems((prev) => prev.filter(item => !(String(item.id) === String(id) && item.type === type)));
   };
 
   const isSaved = (id, type) => {
-    return savedItems.some(item => item.id === id && item.type === type);
+    return savedItems.some(item => String(item.id) === String(id) && item.type === type);
   };
 
   return (

@@ -705,7 +705,8 @@ const Progress = () => {
               <p>Join a course to start completing fun module exercises!</p>
               <button
                 type="button"
-                className="kid-pill-btn play-btn"
+                class="btn-primary"
+                
                 onClick={() => navigate('/courses')}
               >
                 Explore Courses →

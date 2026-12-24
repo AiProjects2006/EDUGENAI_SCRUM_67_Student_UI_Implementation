@@ -307,3 +307,50 @@
     font-size: 0.8rem;
     opacity: 0.85;
 }
+
+/* --- RESPONSIVE: MOBILE (<= 768px) --- */
+@media (max-width: 768px) {
+    .score-card {
+        padding: 1.35rem 1rem;
+    }
+
+    .score-card h2 {
+        font-size: 1.6rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .score-stats {
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 1.25rem 1rem;
+    }
+
+    .rewards-earned {
+        padding-left: 0;
+        gap: 0.65rem;
+    }
+
+    .reward {
+        padding: 8px 14px;
+        font-size: 0.95rem;
+    }
+
+    .performance-summary {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .feedback-box {
+        padding: 1rem;
+        font-size: 1rem;
+    }
+
+    .score-actions {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .score-actions button {
+        width: 100%;
+    }
+}

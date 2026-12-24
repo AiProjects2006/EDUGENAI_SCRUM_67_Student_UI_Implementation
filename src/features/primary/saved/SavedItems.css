@@ -130,16 +130,94 @@
 
 .remove-btn {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: none;
-  border: none;
-  color: rgba(255, 255, 255, 0.4);
-  font-size: 1.2rem;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(239, 71, 111, 0.24);
+  border: 1px solid rgba(239, 71, 111, 0.55);
+  color: #ffffff;
+  font-size: 1.25rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: color 0.3s ease;
+  transition: all 0.2s ease;
 }
 
 .remove-btn:hover {
-  color: #ef476f;
+  background: #ef476f;
+  border-color: #ffffff;
+  transform: scale(1.08);
+}
+
+/* --- RESPONSIVE: TABLET & MOBILE --- */
+@media (max-width: 1024px) {
+  .saved-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .saved-items-page {
+    padding: 0 0 1.5rem;
+  }
+
+  .saved-header {
+    padding: 1.15rem;
+    margin-bottom: 1.15rem;
+    gap: 0.9rem;
+  }
+
+  .saved-header h2 {
+    font-size: 1.45rem;
+  }
+
+  .saved-header .search-bar {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .saved-categories {
+    margin-bottom: 1.15rem;
+    gap: 0.6rem;
+    scrollbar-width: none;
+  }
+
+  .saved-categories::-webkit-scrollbar {
+    display: none;
+  }
+
+  .saved-categories .filter-btn {
+    padding: 0.55rem 1.05rem;
+    font-size: 0.88rem;
+  }
+
+  .saved-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .saved-card {
+    padding: 0.95rem 2.2rem 0.95rem 1rem;
+    gap: 0.9rem;
+  }
+
+  .saved-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    font-size: 1.65rem;
+  }
+
+  .saved-info {
+    min-width: 0;
+  }
+
+  .saved-info h3 {
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+  }
 }

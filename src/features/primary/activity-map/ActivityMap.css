@@ -201,13 +201,70 @@
 
 .stage-row {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 1.5rem;
+    justify-content: center;
+    gap: 1rem;
     position: relative;
 }
 
 .stage-row.align-right {
-    flex-direction: row-reverse;
+    flex-direction: column;
+}
+
+.stage-row .stage-card {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 40;
+    width: min(520px, 92vw);
+    cursor: default;
+    background: rgba(3, 18, 62, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 22px 55px rgba(0, 8, 36, 0.78);
+}
+
+.stage-row.is-stage-open {
+    z-index: 45;
+}
+
+.stage-row.is-stage-open .stage-card {
+    display: block;
+    animation: stage-layer-pop 0.22s ease;
+}
+
+@keyframes stage-layer-pop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -44%) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+.stage-card-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 1.25rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.stage-card-close-btn:hover {
+    background: rgba(239, 71, 111, 0.45);
 }
 
 /* Medallion Artwork Button */
@@ -436,7 +493,7 @@
 
 .stage-diff-pill.diff-intermediate {
     background: rgba(255, 209, 102, 0.22);
-    color: #ffe28a;
+    color: var(--golden-yellow);
     border: 1px solid rgba(255, 209, 102, 0.55);
 }
 
@@ -481,7 +538,7 @@
 .stage-meta-chip.highlight {
     background: rgba(255, 209, 102, 0.2);
     border-color: rgba(255, 209, 102, 0.6);
-    color: #ffe28a;
+    color: var(--golden-yellow);
 }
 
 .stage-meta-chip.muted {
@@ -705,28 +762,69 @@
     animation-delay: 0.9s;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 768px) {
+    .activity-map-page {
+        padding: 0 0 1.5rem;
+    }
+
+    .map-header {
+        padding: 1rem !important;
+        margin-bottom: 1.25rem !important;
+        overflow: visible;
+    }
+
     .map-rewards-shelf {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: flex;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        justify-content: flex-start;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 0.65rem;
+        padding: 0.45rem 0.2rem 0.6rem;
+        scrollbar-width: none;
+    }
+
+    .map-rewards-shelf::-webkit-scrollbar {
+        display: none;
+    }
+
+    .reward-shelf-item {
+        flex: 0 0 96px;
+        min-width: 96px;
+        scroll-snap-align: start;
     }
 
     .stage-row,
     .stage-row.align-right {
         flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.85rem;
+    }
+
+    .stage-row .stage-card {
+        display: none;
+        width: min(360px, calc(100vw - 28px));
         text-align: left;
     }
 
+    .stage-row.is-stage-open .stage-card {
+        display: block;
+    }
+
     .stage-medallion-btn {
-        width: 122px;
-        height: 122px;
+        width: 116px;
+        height: 116px;
     }
 
     .stage-medallion-btn.is-final {
-        width: 136px;
-        height: 136px;
+        width: 130px;
+        height: 130px;
     }
 
     .connector-svg {
-        width: 120px;
+        width: 110px;
     }
 }

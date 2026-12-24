@@ -45,6 +45,7 @@ const ActivityMap = () => {
 
     const [creatorActivities, setCreatorActivities] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [selectedStageNum, setSelectedStageNum] = useState(null);
 
     useEffect(() => {
         if (hasMapContext(location.state)) {
@@ -370,23 +371,29 @@ const ActivityMap = () => {
                         const isFinal = stage.stageNumber === 5;
                         const primaryAct = stage.activities[0] || null;
 
+                        const isStageOpen = selectedStageNum === stage.stageNumber;
+                        const stageSaveId = `stage-${courseContextId || 'ocean'}-${stage.stageNumber}`;
+                        const isStageSaved = isSaved(stageSaveId, 'Activities');
+                        const handleMedallionTap = () => {
+                            setSelectedStageNum((prev) =>
+                                prev === stage.stageNumber ? null : stage.stageNumber
+                            );
+                        };
+
                         return (
                             <React.Fragment key={stage.stageKey}>
                                 <article
-                                    className={`stage-row ${isEven ? 'align-left' : 'align-right'} status-${stage.status} ${isFinal ? 'final-stage-row' : ''}`}
+                                    className={`stage-row ${isEven ? 'align-left' : 'align-right'} status-${stage.status} ${isFinal ? 'final-stage-row' : ''} ${isStageOpen ? 'is-stage-open' : ''}`}
                                     style={{ '--stage-accent': stage.accentColor, '--stage-glow': stage.glowColor }}
                                 >
                                     {/* Circular Emblem Medallion */}
                                     <button
                                         type="button"
                                         className={`stage-medallion-btn ${stage.status} ${isFinal ? 'is-final' : ''}`}
-                                        onClick={() => handleStageLaunch(stage)}
+                                        onClick={handleMedallionTap}
+                                        aria-expanded={isStageOpen}
                                         aria-label={`${stage.title} - ${stage.rewardName}`}
-                                        title={
-                                            isLocked
-                                                ? `Score 40%+ on the previous stage to unlock ${stage.title}`
-                                                : `Play ${stage.title} to earn ${stage.rewardName}`
-                                        }
+                                        title={`Click to view ${stage.title}`}
                                     >
                                         <span className="stage-number-orbit">S{stage.stageNumber}</span>
 
@@ -417,19 +424,53 @@ const ActivityMap = () => {
                                         )}
                                     </button>
 
-                                    {/* Stage Details Card */}
+                                    {/* Stage Details Card (Overlay Layer over Badge when opened) */}
                                     <div
                                         className={`stage-card glass-panel ${stage.status} ${isFinal ? 'final-stage-card' : ''}`}
-                                        onClick={() => handleStageLaunch(stage)}
                                     >
                                         <div className="stage-card-top">
                                             <div className="stage-heading-wrap">
                                                 <span className="stage-depth-chip">{stage.depthLabel}</span>
                                                 <h3>{stage.title}</h3>
                                             </div>
-                                            <span className={`stage-diff-pill diff-${stage.difficultyTone}`}>
-                                                {stage.difficultyLabel}
-                                            </span>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                <span className={`stage-diff-pill diff-${stage.difficultyTone}`}>
+                                                    {stage.difficultyLabel}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    className={`gamified-star-btn stage-save-btn ${isStageSaved ? 'saved' : ''}`}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        if (isStageSaved) {
+                                                            removeItem(stageSaveId, 'Activities');
+                                                        } else {
+                                                            saveItem({
+                                                                id: stageSaveId,
+                                                                type: 'Activities',
+                                                                title: `${stage.title} (${stage.rewardName})`,
+                                                                icon: stage.rewardIcon || 'twemoji:coral'
+                                                            });
+                                                        }
+                                                    }}
+                                                    title={isStageSaved ? 'Remove from Saved' : 'Save Stage'}
+                                                    aria-label="Save Stage"
+                                                >
+                                                    <AppIcon icon="twemoji:star" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="stage-card-close-btn"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setSelectedStageNum(null);
+                                                    }}
+                                                    aria-label="Close stage card"
+                                                    title="Close"
+                                                >
+                                                    ×
+                                                </button>
+                                            </div>
                                         </div>
 
                                         <p className="stage-description">{stage.description}</p>

@@ -149,3 +149,54 @@
   background: rgba(255, 255, 255, 0.3);
   border-radius: 10px;
 }
+
+/* --- RESPONSIVE: TABLET (<= 1024px) --- */
+@media (max-width: 1024px) {
+  .ocean-main-content {
+    padding: 1.5rem;
+    padding-top: 110px;
+  }
+
+  .global-audio-controller {
+    bottom: 20px;
+    right: 24px;
+    gap: 10px;
+  }
+
+  .coral-reef-left { font-size: 5.5rem; }
+  .coral-reef-right { font-size: 5rem; }
+  .sea-plant-1 { font-size: 3.5rem; }
+  .sea-plant-2 { font-size: 4rem; }
+}
+
+/* --- RESPONSIVE: MOBILE (<= 768px) --- */
+@media (max-width: 768px) {
+  .ocean-main-content {
+    padding: 1rem;
+    padding-top: 76px;
+    padding-bottom: 108px; /* Clear floating pill bottom dock */
+  }
+
+  .global-audio-controller {
+    top: 12px;
+    left: 14px;
+    bottom: auto;
+    right: auto;
+    gap: 8px;
+  }
+
+  .audio-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 1.2rem;
+  }
+
+  .ocean-decor {
+    opacity: 0.45;
+  }
+
+  .coral-reef-left { font-size: 3.5rem; bottom: 65px; }
+  .coral-reef-right { font-size: 3.5rem; bottom: 65px; }
+  .sea-plant-1, .sea-plant-2 { font-size: 2.5rem; bottom: 60px; }
+  .treasure-chest, .ocean-crystal { display: none; }
+}

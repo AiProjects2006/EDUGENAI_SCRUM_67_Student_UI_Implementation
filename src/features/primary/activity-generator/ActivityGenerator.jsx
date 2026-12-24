@@ -169,7 +169,7 @@ const ActivityGenerator = () => {
                 const activityTypes = [
                     'Multiple Choice Questions (MCQ)', 'True/False',
                     'Fill in the Blanks', 'Match the Following', 'Sorting', 'Drag and Drop',
-                    'Poll', 'Short Answer', 'Hotspot Activity', 'Problem Solving Exercise',
+                    'Short Answer', 'Hotspot Activity', 'Problem Solving Exercise',
                     'Application-Based Questions'
                 ];
                 return (

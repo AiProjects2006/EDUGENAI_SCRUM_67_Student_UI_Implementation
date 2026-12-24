@@ -196,3 +196,142 @@
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding-top: 1rem;
 }
+
+/* --- RESPONSIVE: TABLET (<= 1024px) --- */
+@media (max-width: 1024px) {
+  .top-navigation {
+    padding: 1rem 1.25rem;
+  }
+
+  .nav-bubbles {
+    gap: 0.85rem;
+    padding: 8px 14px;
+  }
+
+  .nav-bubble {
+    width: 52px;
+    height: 52px;
+  }
+
+  .nav-bubble .icon {
+    font-size: 1.35rem;
+  }
+}
+
+/* --- RESPONSIVE: MOBILE (<= 768px) --- */
+@media (max-width: 768px) {
+  .top-navigation {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 12px 14px;
+    justify-content: flex-end;
+    pointer-events: none;
+    z-index: 1050;
+  }
+
+  .nav-right {
+    pointer-events: auto;
+    gap: 0.6rem;
+  }
+
+  .nav-right .nav-bubble {
+    width: 42px;
+    height: 42px;
+  }
+
+  .nav-right .nav-bubble .icon {
+    font-size: 1.2rem;
+  }
+
+  /* Floating Pill Bottom Navigation Dock */
+  .nav-bubbles {
+    pointer-events: auto;
+    position: fixed;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    z-index: 1100;
+    border-radius: 22px;
+    background: rgba(3, 4, 94, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    padding: 6px 8px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-bubbles::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-bubbles .nav-bubble {
+    flex: 0 0 auto;
+    width: 60px;
+    height: 50px;
+    border-radius: 14px;
+    background: transparent;
+    border: 1.5px solid transparent;
+    padding: 4px 2px;
+    gap: 2px;
+  }
+
+  .nav-bubbles .nav-bubble:hover {
+    transform: none;
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: none;
+  }
+
+  .nav-bubbles .nav-bubble.active {
+    background: rgba(0, 180, 216, 0.25);
+    border-color: var(--aqua);
+    box-shadow: 0 0 14px rgba(0, 180, 216, 0.45);
+    transform: none;
+  }
+
+  .nav-bubbles .nav-bubble .icon {
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .nav-bubbles .nav-bubble .label {
+    position: static;
+    opacity: 1;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-size: 0.62rem;
+    font-weight: 600;
+    line-height: 1.1;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .nav-bubbles .nav-bubble:hover .label {
+    bottom: auto;
+  }
+
+  /* Prevent dropdowns from overflowing narrow viewports */
+  .profile-dropdown {
+    top: 56px !important;
+    right: 0 !important;
+    width: min(300px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .settings-modal-content {
+    width: 94% !important;
+    padding: 20px 16px !important;
+  }
+}

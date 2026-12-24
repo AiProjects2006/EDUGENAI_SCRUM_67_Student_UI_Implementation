@@ -102,32 +102,36 @@ const CourseSelection = () => {
           const allSelected = subjectItem.courses.every(c => selectedCourses.find(sc => sc.id === c.id));
           
           return (
-            <div key={subjectItem.subject} className="glass-panel" style={{ padding: '20px', borderRadius: '15px', transition: 'transform 0.2s ease-in-out' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div key={subjectItem.subject} className="glass-panel course-select-subject-card" style={{ padding: '20px', borderRadius: '15px', transition: 'transform 0.2s ease-in-out' }}>
+              <div className="course-select-subject-header">
                 <div 
-                  style={{ display: 'flex', alignItems: 'center', gap: '15px', cursor: 'pointer', flexGrow: 1 }}
+                  className="course-select-subject-title"
                   onClick={() => setExpandedSubject(isExpanded ? null : subjectItem.subject)}
-                  onMouseEnter={(e) => e.currentTarget.parentElement.parentElement.style.transform = 'scale(1.02)'}
-                  onMouseLeave={(e) => e.currentTarget.parentElement.parentElement.style.transform = 'scale(1)'}
                 >
                   <AppIcon icon={subjectItem.icon} />
                   <h3 style={{ margin: 0 }}>{subjectItem.title}</h3>
-                  <span style={{ fontSize: '14px', background: 'rgba(255,255,255,0.2)', padding: '6px 12px', borderRadius: '12px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    {isExpanded ? <>Close <AppIcon icon="twemoji:see-no-evil-monkey" /></> : <>Peek Inside <AppIcon icon="twemoji:eyes" /></>}
-                  </span>
                 </div>
-                <button 
-                  className="btn-primary small-btn" 
-                  onClick={() => toggleAllCoursesForSubject(subjectItem)}
-                  style={{ 
-                    padding: '8px 15px', 
-                    fontSize: '14px', 
-                    backgroundColor: allSelected ? '#ef476f' : '',
-                    borderColor: allSelected ? '#ef476f' : ''
-                  }}
-                >
-                  {allSelected ? 'Clear All' : 'Select All'}
-                </button>
+                <div className="course-select-subject-actions">
+                  <button
+                    type="button"
+                    className="peek-inside-pill"
+                    onClick={() => setExpandedSubject(isExpanded ? null : subjectItem.subject)}
+                  >
+                    {isExpanded ? <>Close <AppIcon icon="twemoji:see-no-evil-monkey" /></> : <>Peek Inside <AppIcon icon="twemoji:eyes" /></>}
+                  </button>
+                  <button 
+                    className="btn-primary small-btn" 
+                    onClick={() => toggleAllCoursesForSubject(subjectItem)}
+                    style={{ 
+                      padding: '8px 15px', 
+                      fontSize: '14px', 
+                      backgroundColor: allSelected ? '#ef476f' : '',
+                      borderColor: allSelected ? '#ef476f' : ''
+                    }}
+                  >
+                    {allSelected ? 'Clear All' : 'Select All'}
+                  </button>
+                </div>
               </div>
 
               {isExpanded && (

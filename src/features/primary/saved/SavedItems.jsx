@@ -56,7 +56,7 @@ const SavedItems = () => {
           <div className="no-items">No treasures found!</div>
         ) : (
           filteredItems.map(item => (
-            <div key={item.id} className="saved-card glass-panel">
+            <div key={`${item.type}-${item.id}`} className="saved-card glass-panel">
               <div className="saved-icon">
                 {typeof item.icon === 'string' && item.icon.startsWith('twemoji:') ? 
                   <AppIcon icon={item.icon} /> : item.icon}
@@ -65,7 +65,15 @@ const SavedItems = () => {
                 <h3>{item.title}</h3>
                 <p>{item.type} • {item.time}</p>
               </div>
-              <button className="remove-btn" onClick={() => handleDelete(item.id, item.type)}><AppIcon icon="twemoji:multiply" /></button>
+              <button
+                type="button"
+                className="remove-btn"
+                onClick={() => handleDelete(item.id, item.type)}
+                title="Remove from Treasure Chest"
+                aria-label={`Remove ${item.title}`}
+              >
+                ×
+              </button>
             </div>
           ))
         )}
